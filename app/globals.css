@@ -40,3 +40,17 @@ body {
   from { stroke-dasharray: 1; stroke-dashoffset: 1; }
   80%, to { stroke-dasharray: 1; stroke-dashoffset: 0; }
 }
+
+@keyframes hunt-blink {
+  50% { background-color: rgb(255 255 255 / 45%); }
+}
+
+@keyframes hunt-bounce {
+  35% { transform: translateY(-10px); }
+  70% { transform: translateY(0); }
+}
+
+@keyframes hunt-scan {
+  0%, 100% { top: 8%; }
+  50% { top: 90%; }
+}
