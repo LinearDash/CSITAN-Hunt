@@ -1,8 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
+import { ArrowLeft, KeyRound, Shuffle, Users } from "lucide-react";
 import { ConfirmButton } from "@/app/admin/confirm-button";
-import { btn, btnDanger, btnPlain, card, input } from "@/app/admin/ui";
+import { btn, btnDanger, btnPlain, card, input, label } from "@/app/admin/ui";
 import { assignEvenly, createTeams, resetPassword, saveTeam, type Slip } from "./actions";
 import { Slips } from "./slips";
 
@@ -27,45 +29,48 @@ export function Teams({ eventId, eventName, draft, teams, routes, loginUrl }: {
     <>
       {result && !pending && <Slips slips={result.slips} loginUrl={loginUrl} />}
       <div className="space-y-4 print:hidden">
-        <h1 className="font-heading text-2xl font-semibold">{eventName} teams</h1>
+        <Link href={`/admin/events/${eventId}`} className="inline-flex items-center gap-1.5 text-sm font-medium text-ink/60 hover:text-ink">
+          <ArrowLeft size={16} /> Back to {eventName}
+        </Link>
+        <h1 className="font-heading text-3xl font-semibold">Teams</h1>
         {draft && (
-          <form action={issueCredentials} className={`${card} flex flex-wrap items-end gap-3`}>
-            <label className="text-sm font-medium">
-              Number of teams
-              <input name="count" type="number" min={1} max={60} required className={`${input} block`} />
+          <form action={issueCredentials} className={`${card} flex flex-wrap items-end gap-4`}>
+            <label className={label}>
+              Number of teams to create
+              <input name="count" type="number" min={1} max={60} required className={`${input} w-40`} />
             </label>
-            <button className={btn} disabled={pending}>Create teams</button>
+            <button className={btn} disabled={pending}><Users size={18} /> {pending ? "Creating..." : "Create teams"}</button>
           </form>
         )}
         <section className={card}>
           <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-            <h2 className="font-heading text-lg font-semibold">Teams</h2>
+            <h2 className="font-heading text-lg font-semibold">All teams <span className="ml-1 rounded-full bg-ink/5 px-2.5 py-0.5 text-sm font-normal text-ink/70">{teams.length}</span></h2>
             {draft ? (
               <form action={assignEvenly.bind(null, eventId)}>
-                <button className={`${btnPlain} disabled:opacity-50`} disabled={!teams.length || !routes.length}>
-                  Assign evenly
+                <button className={btnPlain} disabled={!teams.length || !routes.length}>
+                  <Shuffle size={18} /> Assign evenly
                 </button>
               </form>
-            ) : <p className="text-sm text-ink/70">Locked: route assignments cannot change.</p>}
+            ) : <p className="rounded-full bg-ink/5 px-3 py-1 text-sm text-ink/70">Locked: route assignments cannot change.</p>}
           </div>
           {teams.length ? (
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm">
+              <table className="w-full text-left">
                 <thead>
-                  <tr>
+                  <tr className="text-sm text-ink/60">
                     <th scope="col" className="px-2 py-2">Username</th>
                     <th scope="col" className="px-2 py-2">Display name</th>
                     <th scope="col" className="px-2 py-2">Route</th>
-                    <th scope="col" className="px-2 py-2">Save changes</th>
-                    <th scope="col" className="px-2 py-2">Reset password</th>
+                    <th scope="col" className="px-2 py-2"><span className="sr-only">Save</span></th>
+                    <th scope="col" className="px-2 py-2">Password</th>
                   </tr>
                 </thead>
                 <tbody>
                   {teams.map((team) => {
                     const formId = `team-${team.id}`;
                     return (
-                      <tr key={team.id} className="border-t border-ink/10">
-                        <th scope="row" className="px-2 py-2 font-mono">{team.username}</th>
+                      <tr key={team.id} className="border-t border-ink/10 align-middle">
+                        <th scope="row" className="px-2 py-3 font-mono text-base">{team.username}</th>
                         <td className="px-2 py-2">
                           <input key={team.display_name} form={formId} name="displayName" required
                             aria-label={`Display name for ${team.username}`} defaultValue={team.display_name}
@@ -90,7 +95,7 @@ export function Teams({ eventId, eventName, draft, teams, routes, loginUrl }: {
                             <input type="hidden" name="teamId" value={team.id} />
                             <fieldset disabled={pending} className="disabled:opacity-50">
                               <ConfirmButton className={btnDanger} message={`Reset the password for ${team.username}?`}>
-                                Reset password
+                                <KeyRound size={16} /> Reset
                               </ConfirmButton>
                             </fieldset>
                           </form>
@@ -101,7 +106,7 @@ export function Teams({ eventId, eventName, draft, teams, routes, loginUrl }: {
                 </tbody>
               </table>
             </div>
-          ) : <p className="text-sm text-ink/70">No teams yet.</p>}
+          ) : <p className="rounded-xl border border-dashed border-ink/20 p-6 text-center text-ink/60">No teams yet. Create some above.</p>}
         </section>
       </div>
     </>

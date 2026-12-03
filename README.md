@@ -34,6 +34,13 @@ add routes and reorder steps with the arrows (the final checkpoint stays last). 
 Set `NEXT_PUBLIC_APP_URL` to the production URL before printing QR codes.
 Once an event is not `draft`, checkpoints, routes and route order are locked; hints and photos stay editable.
 
+## Admin: teams (milestone 3)
+
+Event page, "Teams": create 1-60 teams at a time (usernames `team01`, `team02`, ... continuing the numbering, because usernames are unique across all events).
+The credential slips appear right after creation. Print them then: passwords are not stored anywhere, so if lost use "Reset" next to the team to issue a new one.
+Assign routes per team or with "Assign evenly". Assignments lock once the event is not `draft`.
+Deleting an event also deletes its team logins.
+
 ## Deploy
 
 Push to GitHub, import in Vercel, add the four env vars (set `NEXT_PUBLIC_APP_URL` to the production URL).
