@@ -27,11 +27,11 @@ export default async function EventPage({ params }: PageProps<"/admin/events/[id
   return (
     <div className="space-y-10">
       <div className="space-y-4">
-        <Link href="/admin" className="inline-flex items-center gap-1.5 text-sm font-medium text-ink/60 hover:text-ink">
+        <Link href="/admin" className="inline-flex items-center gap-1.5 text-sm font-medium text-ink/80 hover:text-ink">
           <ArrowLeft size={16} /> All events
         </Link>
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="font-heading text-3xl font-semibold">{e.name}</h1>
+          <h1 className="font-heading text-3xl font-bold">{e.name}</h1>
           <StatusBadge status={e.status} />
         </div>
         <div className="flex flex-wrap gap-3">
@@ -55,12 +55,12 @@ export default async function EventPage({ params }: PageProps<"/admin/events/[id
             <label className={label}>
               Finish instruction
               <input name="finish_instruction" defaultValue={e.finish_instruction ?? ""} placeholder="the main hall" className={input} />
-              <span className="mt-1 block text-xs text-ink/60">Finished teams see: go to this place and wait for the results.</span>
+              <span className="mt-1 block text-xs text-ink/80">Finished teams see: go to this place and wait for the results.</span>
             </label>
             <label className={label}>
               Minimum seconds between scans
               <input name="min_scan_interval_seconds" type="number" min={0} defaultValue={e.min_scan_interval_seconds} className={input} />
-              <span className="mt-1 block text-xs text-ink/60">Faster scans are flagged, never blocked.</span>
+              <span className="mt-1 block text-xs text-ink/80">Faster scans are flagged, never blocked.</span>
             </label>
           </div>
           <button className={btn}>Save details</button>
@@ -71,9 +71,9 @@ export default async function EventPage({ params }: PageProps<"/admin/events/[id
       <Routes eventId={id} routes={(routes.data ?? []) as Route[]} checkpoints={(checkpoints.data ?? []) as Checkpoint[]} locked={locked} />
 
       {e.status !== "live" && (
-        <section className="rounded-2xl border border-brand-red/25 bg-tint-red/50 p-5 sm:p-6">
-          <h2 className="font-heading text-lg font-semibold text-brand-red">Delete event</h2>
-          <p className="mt-1 text-sm text-ink/70">Removes the event with its checkpoints, routes and teams. This cannot be undone.</p>
+        <section className="rounded-2xl border-[3px] border-ink bg-tint-red p-5 shadow-pop sm:p-6">
+          <h2 className="font-heading text-lg font-bold text-brand-red">Delete event</h2>
+          <p className="mt-1 text-sm text-ink/80">Removes the event with its checkpoints, routes and teams. This cannot be undone.</p>
           <form action={deleteEvent.bind(null, id)} className="mt-4">
             <ConfirmButton message={`Delete event "${e.name}" and everything in it?`} className={btnDanger}>Delete event</ConfirmButton>
           </form>

@@ -31,12 +31,12 @@ export function PhotoField({ eventId, initialUrl }: { eventId: string; initialUr
       {url && (
         <div className="mt-2 flex items-start gap-3">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={url} alt="Hint" className="h-28 rounded-xl object-cover" />
+          <img src={url} alt="Hint" className="h-28 rounded-xl border-[3px] border-ink object-cover" />
           <button type="button" onClick={() => setUrl("")} className="min-h-11 px-2 font-medium text-brand-red underline">Remove photo</button>
         </div>
       )}
-      <input type="file" accept="image/*" onChange={onFile} disabled={busy} className="mt-2 block w-full text-base file:mr-3 file:min-h-11 file:cursor-pointer file:rounded-xl file:border-0 file:bg-tint-blue file:px-4 file:font-semibold file:text-brand-blue" />
-      {busy && <p className="mt-1 text-ink/60">Uploading...</p>}
+      <input type="file" accept="image/*" onChange={onFile} disabled={busy} className="mt-2 block w-full text-base file:mr-3 file:min-h-11 file:cursor-pointer file:rounded-xl file:border-[3px] file:border-ink file:bg-brand-blue file:px-4 file:font-bold file:text-ink" />
+      {busy && <p className="mt-1 text-ink/80">Uploading...</p>}
       {error && <p className="mt-1 text-brand-red">{error}</p>}
     </div>
   );

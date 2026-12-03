@@ -13,7 +13,7 @@ export default async function AdminHome() {
 
   return (
     <div className="space-y-8">
-      <h1 className="font-heading text-3xl font-semibold">Events</h1>
+      <h1 className="font-heading text-3xl font-bold">Events</h1>
 
       <form action={createEvent} className={`${card} flex flex-col gap-4 sm:flex-row sm:items-end`}>
         <label className={`${label} flex-1`}>
@@ -26,10 +26,10 @@ export default async function AdminHome() {
       <ul className="space-y-3">
         {events.map((e) => (
           <li key={e.id}>
-            <Link href={`/admin/events/${e.id}`} className={`${card} flex items-center gap-4 transition hover:border-brand-blue/40`}>
+            <Link href={`/admin/events/${e.id}`} className={`${card} flex items-center gap-4 transition hover:-translate-y-0.5`}>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-lg font-semibold">{e.name}</p>
-                <p className="mt-1 flex items-center gap-1.5 text-sm text-ink/60">
+                <p className="mt-1 flex items-center gap-1.5 text-sm text-ink/80">
                   <CalendarDays size={14} />
                   Created {new Date(e.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}
                 </p>
@@ -40,7 +40,7 @@ export default async function AdminHome() {
           </li>
         ))}
         {events.length === 0 && (
-          <li className="rounded-2xl border border-dashed border-ink/20 p-8 text-center text-ink/60">
+          <li className="rounded-2xl border-[3px] border-dashed border-ink bg-white/60 p-8 text-center">
             No events yet. Create the first one above.
           </li>
         )}

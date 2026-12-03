@@ -1,9 +1,13 @@
 const styles = {
-  draft: "bg-amber/20 text-[#8a5a00]",
-  live: "bg-success/15 text-[#23702f]",
-  ended: "bg-ink/10 text-ink/70",
+  draft: "bg-white text-ink",
+  live: "bg-success text-ink",
+  ended: "bg-ink text-white",
 } as const;
 
 export function StatusBadge({ status }: { status: keyof typeof styles }) {
-  return <span className={`rounded-full px-3 py-1 text-sm font-semibold capitalize ${styles[status]}`}>{status}</span>;
+  return (
+    <span className={`rounded-lg border-2 border-ink px-3 py-1 text-sm font-bold uppercase tracking-wide ${styles[status]}`}>
+      {status}
+    </span>
+  );
 }

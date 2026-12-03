@@ -29,10 +29,10 @@ export function Teams({ eventId, eventName, draft, teams, routes, loginUrl }: {
     <>
       {result && !pending && <Slips slips={result.slips} loginUrl={loginUrl} />}
       <div className="space-y-4 print:hidden">
-        <Link href={`/admin/events/${eventId}`} className="inline-flex items-center gap-1.5 text-sm font-medium text-ink/60 hover:text-ink">
+        <Link href={`/admin/events/${eventId}`} className="inline-flex items-center gap-1.5 text-sm font-medium text-ink/80 hover:text-ink">
           <ArrowLeft size={16} /> Back to {eventName}
         </Link>
-        <h1 className="font-heading text-3xl font-semibold">Teams</h1>
+        <h1 className="font-heading text-3xl font-bold">Teams</h1>
         {draft && (
           <form action={issueCredentials} className={`${card} flex flex-wrap items-end gap-4`}>
             <label className={label}>
@@ -44,20 +44,20 @@ export function Teams({ eventId, eventName, draft, teams, routes, loginUrl }: {
         )}
         <section className={card}>
           <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-            <h2 className="font-heading text-lg font-semibold">All teams <span className="ml-1 rounded-full bg-ink/5 px-2.5 py-0.5 text-sm font-normal text-ink/70">{teams.length}</span></h2>
+            <h2 className="font-heading text-lg font-semibold">All teams <span className="ml-1 rounded-lg border-2 border-ink bg-white px-2.5 py-0.5 text-sm font-bold">{teams.length}</span></h2>
             {draft ? (
               <form action={assignEvenly.bind(null, eventId)}>
                 <button className={btnPlain} disabled={!teams.length || !routes.length}>
                   <Shuffle size={18} /> Assign evenly
                 </button>
               </form>
-            ) : <p className="rounded-full bg-ink/5 px-3 py-1 text-sm text-ink/70">Locked: route assignments cannot change.</p>}
+            ) : <p className="rounded-lg border-2 border-ink bg-white px-3 py-1 text-sm font-bold">Locked: route assignments cannot change.</p>}
           </div>
           {teams.length ? (
             <div className="overflow-x-auto">
               <table className="w-full text-left">
                 <thead>
-                  <tr className="text-sm text-ink/60">
+                  <tr className="text-sm text-ink/80">
                     <th scope="col" className="px-2 py-2">Username</th>
                     <th scope="col" className="px-2 py-2">Display name</th>
                     <th scope="col" className="px-2 py-2">Route</th>
@@ -106,7 +106,7 @@ export function Teams({ eventId, eventName, draft, teams, routes, loginUrl }: {
                 </tbody>
               </table>
             </div>
-          ) : <p className="rounded-xl border border-dashed border-ink/20 p-6 text-center text-ink/60">No teams yet. Create some above.</p>}
+          ) : <p className="rounded-xl border-[3px] border-dashed border-ink bg-white/60 p-6 text-center">No teams yet. Create some above.</p>}
         </section>
       </div>
     </>

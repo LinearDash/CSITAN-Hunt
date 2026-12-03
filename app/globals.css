@@ -14,11 +14,14 @@
   --font-heading: var(--font-poppins);
   --font-sans: var(--font-inter);
 
-  --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.06);
+  --shadow-pop: 5px 5px 0 #1a1a1a;
+  --shadow-pop-sm: 3px 3px 0 #1a1a1a;
 }
 
 body {
-  background: var(--color-paper);
+  background-color: var(--color-amber);
+  background-image: radial-gradient(rgba(26, 26, 26, 0.14) 1.5px, transparent 1.6px);
+  background-size: 16px 16px;
   color: var(--color-ink);
   font-family: var(--font-sans), system-ui, sans-serif;
 }
@@ -27,4 +30,8 @@ body {
   h1, h2, h3 { font-family: var(--font-heading), system-ui, sans-serif; letter-spacing: -0.01em; }
   :focus-visible { outline: 3px solid var(--color-brand-blue); outline-offset: 2px; }
   button, summary, a { -webkit-tap-highlight-color: transparent; }
+}
+
+@media print {
+  body { background: #fff; }
 }
