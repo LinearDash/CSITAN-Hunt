@@ -64,17 +64,26 @@ export function CameraScanner() {
       return;
     }
 
-    recent.set(code, now);
     setPhotoError(false);
     setPaused(true);
 
     if (!token) {
+      recent.set(code, now);
       setOutcome({ result: "unknown" });
       return;
     }
     try {
+      if (!navigator.onLine) {
+        setOutcome({ result: "error" });
+        return;
+      }
       const response = await submitScan(token);
-      setOutcome("error" in response ? { result: "error" } : response);
+      if ("error" in response) {
+        setOutcome({ result: "error" });
+        return;
+      }
+      recent.set(code, Date.now());
+      setOutcome(response);
     } catch {
       setOutcome({ result: "error" });
     }
@@ -104,6 +113,7 @@ export function CameraScanner() {
 
   function resume() {
     busy.current = false;
+    setCameraError(null);
     setOutcome(null);
     setPaused(false);
   }
