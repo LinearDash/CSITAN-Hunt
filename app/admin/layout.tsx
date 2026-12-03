@@ -24,7 +24,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
           </form>
         </div>
       </header>
-      <div className="mx-auto max-w-4xl px-4 py-8 has-[.event-results]:max-w-7xl">{children}</div>
+      <div className="mx-auto max-w-4xl px-4 py-8 has-[.event-results]:max-w-7xl has-[.event-live]:max-w-none has-[.event-live]:p-0">{children}</div>
     </>
   );
 }
