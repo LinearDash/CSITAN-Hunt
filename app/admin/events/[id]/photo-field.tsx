@@ -1,0 +1,43 @@
+"use client";
+
+import { useState } from "react";
+import { createClient } from "@/lib/supabase/client";
+
+// Uploads straight from the browser to the "hints" bucket (RLS allows admins only),
+// which avoids server upload size limits. The URL goes into a hidden form field.
+export function PhotoField({ eventId, initialUrl }: { eventId: string; initialUrl: string | null }) {
+  const [url, setUrl] = useState(initialUrl ?? "");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  async function onFile(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setBusy(true);
+    setError("");
+    const ext = (file.name.split(".").pop() ?? "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
+    const path = `${eventId}/${crypto.randomUUID()}.${ext}`;
+    const supabase = createClient();
+    const { error: uploadError } = await supabase.storage.from("hints").upload(path, file, { contentType: file.type });
+    if (uploadError) setError(uploadError.message);
+    else setUrl(supabase.storage.from("hints").getPublicUrl(path).data.publicUrl);
+    setBusy(false);
+  }
+
+  return (
+    <div className="text-sm font-medium">
+      Hint photo (optional)
+      <input type="hidden" name="hint_photo_url" value={url} />
+      {url && (
+        <div className="mt-2 flex items-start gap-3">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={url} alt="Hint" className="h-24 rounded-lg object-cover" />
+          <button type="button" onClick={() => setUrl("")} className="text-brand-red underline">Remove</button>
+        </div>
+      )}
+      <input type="file" accept="image/*" onChange={onFile} disabled={busy} className="mt-2 block w-full" />
+      {busy && <p className="mt-1 text-ink/60">Uploading...</p>}
+      {error && <p className="mt-1 text-brand-red">{error}</p>}
+    </div>
+  );
+}

@@ -2,10 +2,11 @@
 
 ## Folders
 
-- `app/` pages (Next.js App Router). `app/login` is the only page so far.
+- `app/login` login page. `app/admin` admin screens: `actions.ts` holds every admin server action, `events/[id]` is event setup, `events/[id]/qr` the QR print page.
+- `lib/admin.ts` `requireAdmin()`, called by the admin layout and by every admin action.
 - `lib/supabase/` three clients: `client.ts` (browser), `server.ts` (server, as the user; plus a service-role client for admin-only server code).
 - `proxy.ts` refreshes the session on every request and redirects logged-out visitors to `/login`.
-- `scripts/create-admin.ts` interactive admin creation.
+- `scripts/create-admin.mts` interactive admin creation.
 - `supabase/migrations/` the schema. `supabase/reset_all.sql` wipes a project.
 
 ## Roles
@@ -22,6 +23,13 @@ Teams log in as `username@hunt.local`; the login form adds the suffix.
 - Admins: full access to every table through RLS (`is_admin()`).
 - Teams: no direct table access at all. They will use security-definer functions (milestone 4), so they can never read other checkpoints' hints or tokens.
 - Hint photos: public `hints` storage bucket, admin-only writes, uuid file names.
+
+## Locks and route helpers (second migration)
+
+Database triggers freeze checkpoints, routes and route steps once an event is not `draft` (hint text and photo stay editable) and refuse to delete a live event.
+SQL functions keep routes valid: `resync_routes` (every route has every checkpoint once, final last), `move_route_step`, `set_final_checkpoint`.
+Photos upload from the browser straight to the `hints` bucket (admin-only by RLS), avoiding server upload size limits. Old photo files are not deleted when replaced.
+QR codes are drawn server-side with the `qrcode` package as SVG.
 
 ## Scan flow
 
