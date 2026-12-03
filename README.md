@@ -56,13 +56,18 @@ Before the event, open the Vercel HTTPS URL on both iOS Safari and Android Chrom
 - While logged out, open a QR link with the phone's native camera, log in, and verify the scan is processed automatically.
 - Sign in on a second phone with the same team credentials and verify it shows the current hint or finish message.
 
+## Admin: live dashboard and results (milestone 5)
+
+- `/admin/events/[id]/live` shows team progress, last scan times, flagged counts and the latest 30 scans. Admins can advance or reset individual teams while live. Resetting event progress clears all scans and team progress, keeps the setup, and returns the event to draft.
+- `/admin/events/[id]/results` shows a projector-friendly podium, full finish ranking and unfinished teams. Both pages refresh every five seconds while the event is live and the tab is visible.
+
 ## Deploy
 
 Push to GitHub, import in Vercel, add the four env vars (set `NEXT_PUBLIC_APP_URL` to the production URL).
 
 ## Tests
 
-Run `npm run test:db` with Docker running. It applies the migrations to a temporary Postgres database and tests the scan rules.
+Run `npm run test:db` with Docker running. It applies all migrations to a temporary Postgres database, checks scan rules and live controls, and prints `ALL OK` on success.
 
 - The correct checkpoint is accepted and advances the team.
 - A wrong-order checkpoint is rejected without revealing checkpoint details.
