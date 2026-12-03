@@ -1,61 +1,83 @@
+import { ChevronDown, Flag, ImageIcon } from "lucide-react";
 import type { Checkpoint } from "@/lib/types";
 import { addCheckpoint, deleteCheckpoint, setFinal, updateCheckpoint } from "../../actions";
 import { ConfirmButton } from "../../confirm-button";
-import { btn, btnDanger, btnPlain, card, input } from "../../ui";
+import { btn, btnDanger, btnPlain, card, input, label, sectionTitle } from "../../ui";
 import { PhotoField } from "./photo-field";
 
 // When locked (event not draft) only hint text and photo can change.
 export function Checkpoints({ eventId, checkpoints, locked }: { eventId: string; checkpoints: Checkpoint[]; locked: boolean }) {
   return (
     <section className="space-y-3">
-      <h2 className="font-heading text-xl font-semibold">Checkpoints</h2>
+      <div className="flex items-baseline gap-3">
+        <h2 className={sectionTitle}>Checkpoints</h2>
+        <span className="rounded-full bg-ink/5 px-2.5 py-0.5 text-sm text-ink/70">{checkpoints.length}</span>
+      </div>
       <p className="text-sm text-ink/70">
         Exactly one checkpoint must be the final one. {locked && "The event has started, so only hints can be edited."}
       </p>
 
       {checkpoints.map((c) => (
-        <details key={c.id} className={card}>
-          <summary className="cursor-pointer font-medium">
-            {c.name}
-            {c.is_final && <span className="ml-2 rounded-full bg-tint-red px-2 py-0.5 text-xs text-brand-red">Final</span>}
+        <details key={c.id} className={`${card} group p-0 sm:p-0`}>
+          <summary className="flex min-h-16 cursor-pointer list-none items-center gap-3 p-4 sm:px-6 [&::-webkit-details-marker]:hidden">
+            {c.hint_photo_url ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={c.hint_photo_url} alt="" className="h-12 w-12 rounded-lg object-cover" />
+            ) : (
+              <span className="grid h-12 w-12 place-items-center rounded-lg bg-ink/5 text-ink/30"><ImageIcon size={20} /></span>
+            )}
+            <span className="min-w-0 flex-1 truncate font-semibold">{c.name}</span>
+            {c.is_final && (
+              <span className="flex items-center gap-1 rounded-full bg-tint-red px-2.5 py-1 text-xs font-semibold text-brand-red">
+                <Flag size={12} /> Final
+              </span>
+            )}
+            <ChevronDown size={20} className="text-ink/40 transition group-open:rotate-180" />
           </summary>
-          <form action={updateCheckpoint.bind(null, c.id, eventId)} className="mt-4 space-y-3">
-            <label className="block text-sm font-medium">
-              Name
-              <input name="name" defaultValue={c.name} required disabled={locked} className={input} />
-            </label>
-            <label className="block text-sm font-medium">
-              Hint text
-              <textarea name="hint_text" defaultValue={c.hint_text} rows={3} className={input} />
-            </label>
-            <PhotoField eventId={eventId} initialUrl={c.hint_photo_url} />
-            <button className={btn}>Save</button>
-          </form>
-          {!locked && (
-            <div className="mt-4 flex gap-3 border-t border-ink/10 pt-4">
-              {!c.is_final && (
-                <form action={setFinal.bind(null, c.id, eventId)}>
-                  <button className={btnPlain}>Make final</button>
+
+          <div className="border-t border-ink/10 p-4 sm:p-6">
+            <form action={updateCheckpoint.bind(null, c.id, eventId)} className="space-y-4">
+              <label className={label}>
+                Name
+                <input name="name" defaultValue={c.name} required disabled={locked} className={input} />
+              </label>
+              <label className={label}>
+                Hint text
+                <textarea name="hint_text" defaultValue={c.hint_text} rows={3} className={input} />
+              </label>
+              <PhotoField eventId={eventId} initialUrl={c.hint_photo_url} />
+              <button className={btn}>Save checkpoint</button>
+            </form>
+            {!locked && (
+              <div className="mt-5 flex flex-wrap gap-3 border-t border-ink/10 pt-5">
+                {!c.is_final && (
+                  <form action={setFinal.bind(null, c.id, eventId)}>
+                    <button className={btnPlain}><Flag size={16} /> Make final</button>
+                  </form>
+                )}
+                <form action={deleteCheckpoint.bind(null, c.id, eventId)}>
+                  <ConfirmButton message={`Delete checkpoint "${c.name}"?`} className={btnDanger}>Delete</ConfirmButton>
                 </form>
-              )}
-              <form action={deleteCheckpoint.bind(null, c.id, eventId)}>
-                <ConfirmButton message={`Delete checkpoint "${c.name}"?`} className={btnDanger}>Delete</ConfirmButton>
-              </form>
-            </div>
-          )}
+              </div>
+            )}
+          </div>
         </details>
       ))}
+      {checkpoints.length === 0 && (
+        <p className="rounded-2xl border border-dashed border-ink/20 p-6 text-center text-ink/60">No checkpoints yet.</p>
+      )}
 
       {!locked && (
-        <form action={addCheckpoint.bind(null, eventId)} className={`${card} space-y-3`}>
-          <h3 className="font-medium">Add checkpoint</h3>
-          <label className="block text-sm font-medium">
+        <form action={addCheckpoint.bind(null, eventId)} className={`${card} space-y-4`}>
+          <h3 className="font-heading text-lg font-semibold">Add checkpoint</h3>
+          <label className={label}>
             Name
             <input name="name" required className={input} />
           </label>
-          <label className="block text-sm font-medium">
-            Hint text (shown to the team heading here)
+          <label className={label}>
+            Hint text
             <textarea name="hint_text" rows={3} className={input} />
+            <span className="mt-1 block text-xs text-ink/60">Shown to the team that is heading here.</span>
           </label>
           <PhotoField eventId={eventId} initialUrl={null} />
           <button className={btn}>Add checkpoint</button>

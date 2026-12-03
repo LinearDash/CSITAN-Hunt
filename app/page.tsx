@@ -1,6 +1,8 @@
 import { redirect } from "next/navigation";
+import { LogOut } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "./login/actions";
+import { btnPlain, card } from "./admin/ui";
 
 // Admins go to /admin. Team home arrives in milestone 4; until then teams see a placeholder.
 export default async function Home() {
@@ -12,12 +14,14 @@ export default async function Home() {
   if (profile?.is_admin) redirect("/admin");
 
   return (
-    <main className="mx-auto max-w-sm px-6 py-16">
-      <h1 className="font-heading text-2xl font-semibold">Signed in</h1>
-      <p className="mt-2 text-ink/70">The hunt screen is not built yet.</p>
-      <form action={signOut} className="mt-6">
-        <button className="rounded-xl border border-ink/20 bg-white px-5 py-3 font-medium">Log out</button>
-      </form>
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center px-6">
+      <div className={`${card} space-y-3`}>
+        <h1 className="font-heading text-2xl font-semibold">Signed in</h1>
+        <p className="text-ink/70">The hunt screen is not built yet.</p>
+        <form action={signOut} className="pt-2">
+          <button className={btnPlain}><LogOut size={18} /> Log out</button>
+        </form>
+      </div>
     </main>
   );
 }

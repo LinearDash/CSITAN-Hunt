@@ -1,8 +1,10 @@
 import Link from "next/link";
+import { CalendarDays, ChevronRight } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import type { EventRow } from "@/lib/types";
 import { createEvent } from "./actions";
-import { btn, card, input } from "./ui";
+import { StatusBadge } from "./status-badge";
+import { btn, card, input, label } from "./ui";
 
 export default async function AdminHome() {
   const db = await createClient();
@@ -10,11 +12,11 @@ export default async function AdminHome() {
   const events = (data ?? []) as EventRow[];
 
   return (
-    <div className="space-y-6">
-      <h1 className="font-heading text-2xl font-semibold">Events</h1>
+    <div className="space-y-8">
+      <h1 className="font-heading text-3xl font-semibold">Events</h1>
 
-      <form action={createEvent} className={`${card} flex items-end gap-3`}>
-        <label className="flex-1 text-sm font-medium">
+      <form action={createEvent} className={`${card} flex flex-col gap-4 sm:flex-row sm:items-end`}>
+        <label className={`${label} flex-1`}>
           New event name
           <input name="name" required className={input} placeholder="CSITAN Hunt 2027" />
         </label>
@@ -24,13 +26,24 @@ export default async function AdminHome() {
       <ul className="space-y-3">
         {events.map((e) => (
           <li key={e.id}>
-            <Link href={`/admin/events/${e.id}`} className={`${card} flex items-center justify-between`}>
-              <span className="font-medium">{e.name}</span>
-              <span className="rounded-full bg-tint-blue px-3 py-1 text-sm capitalize">{e.status}</span>
+            <Link href={`/admin/events/${e.id}`} className={`${card} flex items-center gap-4 transition hover:border-brand-blue/40`}>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-lg font-semibold">{e.name}</p>
+                <p className="mt-1 flex items-center gap-1.5 text-sm text-ink/60">
+                  <CalendarDays size={14} />
+                  Created {new Date(e.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}
+                </p>
+              </div>
+              <StatusBadge status={e.status} />
+              <ChevronRight size={20} className="text-ink/40" />
             </Link>
           </li>
         ))}
-        {events.length === 0 && <li className="text-ink/60">No events yet.</li>}
+        {events.length === 0 && (
+          <li className="rounded-2xl border border-dashed border-ink/20 p-8 text-center text-ink/60">
+            No events yet. Create the first one above.
+          </li>
+        )}
       </ul>
     </div>
   );
