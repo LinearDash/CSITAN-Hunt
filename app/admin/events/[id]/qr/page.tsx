@@ -43,7 +43,7 @@ export default async function QrPage({ params }: PageProps<"/admin/events/[id]/q
       {codes.map((c) => (
         <section
           key={c.id}
-          className="mx-auto mb-8 max-w-md break-after-page rounded-2xl border-[3px] border-ink bg-white p-6 text-center shadow-pop print:mb-0 print:max-w-none print:border-0 print:shadow-none"
+          className="mx-auto mb-8 max-w-md rounded-2xl border-[3px] border-ink bg-white p-6 text-center shadow-pop print:mb-0 print:max-w-none print:border-0 print:shadow-none print:not-last:break-after-page"
         >
           <h2 className="font-heading text-3xl font-bold">{c.name}</h2>
           <div className="mx-auto mt-6 w-full max-w-md" dangerouslySetInnerHTML={{ __html: c.svg }} />
