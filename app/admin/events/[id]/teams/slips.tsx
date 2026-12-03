@@ -1,6 +1,7 @@
 "use client";
 
-import { btnPlain } from "@/app/admin/ui";
+import { Printer } from "lucide-react";
+import { btn } from "@/app/admin/ui";
 import type { Slip } from "./actions";
 
 export function Slips({ slips, loginUrl }: { slips: Slip[]; loginUrl: string }) {
@@ -8,27 +9,29 @@ export function Slips({ slips, loginUrl }: { slips: Slip[]; loginUrl: string }) 
     <section aria-labelledby="credential-slips" className="mt-6 print:mt-0 print:text-black">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3 print:hidden">
         <div>
-          <h2 id="credential-slips" className="font-heading text-lg font-semibold">Credential slips</h2>
-          <p className="text-sm">Passwords are shown only now. If lost, use Reset password.</p>
+          <h2 id="credential-slips" className="font-heading text-2xl font-semibold">Credential slips</h2>
+          <p className="mt-1 rounded-lg bg-tint-red px-3 py-2 text-sm font-medium text-brand-red">Passwords are shown only now. If lost, use Reset password.</p>
         </div>
-        <button type="button" className={btnPlain} onClick={() => window.print()}>Print</button>
+        <button type="button" className={btn} onClick={() => window.print()}><Printer size={18} /> Print slips</button>
       </div>
+      <div className="grid gap-3 sm:grid-cols-2">
       {slips.map(({ username, displayName, password }) => (
-        <article key={username} className="mb-3 break-inside-avoid border border-dashed border-ink/50 bg-white p-4">
-          <h3 className="text-lg font-semibold">{displayName}</h3>
-          <p className="break-all">{loginUrl}</p>
-          <dl className="mt-2 flex flex-wrap gap-x-8 gap-y-2">
+        <article key={username} className="break-inside-avoid rounded-xl border-2 border-dashed border-ink/40 bg-white p-4">
+          <h3 className="font-heading text-lg font-semibold">{displayName}</h3>
+          <p className="break-all text-sm text-ink/70">{loginUrl}</p>
+          <dl className="mt-3 space-y-2 text-sm text-ink/60">
             <div>
               <dt>Username</dt>
-              <dd className="font-mono text-2xl">{username}</dd>
+              <dd className="font-mono text-2xl font-semibold tracking-wide text-ink">{username}</dd>
             </div>
             <div>
               <dt>Password</dt>
-              <dd className="font-mono text-2xl">{password}</dd>
+              <dd className="font-mono text-2xl font-semibold tracking-widest text-ink">{password}</dd>
             </div>
           </dl>
         </article>
       ))}
+      </div>
     </section>
   );
 }

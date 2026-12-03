@@ -31,6 +31,11 @@ SQL functions keep routes valid: `resync_routes` (every route has every checkpoi
 Photos upload from the browser straight to the `hints` bucket (admin-only by RLS), avoiding server upload size limits. Old photo files are not deleted when replaced.
 QR codes are drawn server-side with the `qrcode` package as SVG.
 
+## Teams (third migration)
+
+`app/admin/events/[id]/teams` holds the page and its actions (each starts with `requireAdmin()`). Team rows use the admin's RLS client; the service-role client only creates auth users, rolls a failed batch back, resets passwords, and (in `deleteEvent`) removes team logins.
+`teams.username` is globally unique; the login email is `<username>@hunt.local`. A trigger refuses team creation and route changes once the event is not draft. `assign_routes_evenly` does the round-robin in one statement.
+
 ## Scan flow
 
 Added in milestone 4 (one database function holds all the rules).

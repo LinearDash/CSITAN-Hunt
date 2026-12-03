@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/admin";
+import { createAdminClient } from "@/lib/supabase/server";
 
 const str = (form: FormData, key: string) => String(form.get(key) ?? "").trim();
 
@@ -35,7 +36,11 @@ export async function updateEvent(eventId: string, form: FormData) {
 
 export async function deleteEvent(eventId: string) {
   const db = await requireAdmin();
+  const { data: teams } = await db.from("teams").select("user_id").eq("event_id", eventId);
   check((await db.from("events").delete().eq("id", eventId)).error); // database blocks live events
+  // Team logins belong to the event. Remove them too so usernames are not left reserved.
+  const auth = createAdminClient().auth.admin;
+  await Promise.all((teams ?? []).map((t) => auth.deleteUser(t.user_id)));
   redirect("/admin");
 }
 
