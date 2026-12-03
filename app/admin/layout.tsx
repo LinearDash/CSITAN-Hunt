@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { LogOut } from "lucide-react";
+import { Logo } from "@/components/logo";
 import { requireAdmin } from "@/lib/admin";
 import { signOut } from "../login/actions";
 
@@ -10,8 +11,10 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
       <header className="sticky top-0 z-10 border-b-[3px] border-ink bg-teal text-white print:hidden">
         <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-3">
           <Link href="/admin" className="flex items-center gap-2 font-heading text-xl font-bold">
-            <span className="h-4 w-4 rounded-md border-2 border-ink bg-brand-red" />
-            CSITAN Hunt
+            <span className="rounded-lg border-2 border-ink bg-white px-2 py-1">
+              <Logo height={30} />
+            </span>
+            <span className="hidden sm:inline">CSITAN Hunt</span>
             <span className="rounded-md border-2 border-ink bg-white px-2 py-0.5 text-xs font-bold text-ink">Admin</span>
           </Link>
           <form action={signOut}>

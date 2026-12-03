@@ -35,6 +35,6 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Skip static files and the PWA manifest / icons.
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|manifest.webmanifest|icons/).*)"],
+  // Skip Next internals, the PWA manifest, and static images (logo, icons) so logged-out pages can show them.
+  matcher: ["/((?!_next/static|_next/image|manifest.webmanifest|.*\\.(?:png|svg|jpg|jpeg|webp|ico)$).*)"],
 };
