@@ -1,76 +1,57 @@
 # CSITAN Hunt
 
-QR treasure hunt web app for CSITAN. Next.js + Supabase. Full spec: `CSITAN-Hunt-Handover.md`.
+CSITAN's QR treasure hunt runs on Next.js and Supabase. Organisers set up the event, print checkpoint QR codes and team credentials, then monitor progress and show results. Teams sign in on their phones, follow hints and scan checkpoints in order.
 
 ## Run locally
 
-1. `npm install`
-2. Copy `.env.example` to `.env.local` and fill in the four values (Supabase dashboard, Project Settings, API).
-3. Set up the database (once, see below).
-4. `npm run dev`, open http://localhost:3000
+Run `npm install`, copy `.env.example` to `.env.local`, and fill in the four variables below. For a new Supabase project, apply the migrations and create an admin as described in the checklist. Run `npm run dev` and open http://localhost:3000.
 
-| Variable | Notes |
-|---|---|
-| `NEXT_PUBLIC_SUPABASE_URL` | Public |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Public |
-| `SUPABASE_SERVICE_ROLE_KEY` | Server only. Never put it in client code or commit it. |
-| `NEXT_PUBLIC_APP_URL` | Base URL embedded in QR codes |
+| Variable | Value |
+| --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase public anon key |
+| `SUPABASE_SERVICE_ROLE_KEY` | Server-only key used to manage auth accounts. Keep it out of client code and Git. |
+| `NEXT_PUBLIC_APP_URL` | Base URL embedded in QR codes. Use http://localhost:3000 for local development. |
 
-## Database setup
+## Deploy to Vercel
 
-1. Run `supabase/reset_all.sql` in the Supabase SQL editor (wipes everything), then delete the `hints` storage bucket in the dashboard.
-2. Apply every file in `supabase/migrations/` in name order: paste each into the SQL editor and run it.
-   (Or with the Supabase CLI: `supabase link` then `supabase db push`.)
+1. Import the Git repository in Vercel.
+2. Set all four variables above for Production. Set `NEXT_PUBLIC_APP_URL` to the exact production URL.
+3. Deploy, then open the production URL over HTTPS. Redeploy after changing `NEXT_PUBLIC_APP_URL` and reprint any QR codes that pointed to the old address.
 
-## Create an admin
+## Event-day checklist
 
-`npm run create-admin` asks for an email and password, then creates a confirmed user with `is_admin = true`.
-Run it again to add more admins. Log in at `/login` with that email.
+### Before the event
 
-## Admin: setting up an event (milestone 2)
+- [ ] Wake the Supabase project and verify it responds.
+- [ ] For initial setup, apply these files in `supabase/migrations/` in order, using the SQL editor or a linked Supabase CLI.
+  1. `20261203000000_foundation.sql`
+  2. `20261203000100_admin_setup.sql`
+  3. `20261203000200_teams.sql`
+  4. `20261203000300_gameplay.sql`
+  5. `20261203000400_route_shuffle.sql`
+  6. `20261203000500_live_control.sql`
+- [ ] Verify the four environment variables above. Confirm the Vercel production URL matches `NEXT_PUBLIC_APP_URL`.
+- [ ] Run `npm run create-admin` with the local environment configured. Enter an email and password, then use them at `/login`.
+- [ ] Create a draft event. Add checkpoints with hints and an optional photo, mark one checkpoint final, create routes, then create teams and assign routes.
+- [ ] Print the QR page and the credential slips. Print the slips when the accounts are created. To recover a lost password, use Reset on the Teams page to issue a new one. Scan every printed QR code once.
+- [ ] Run a full test hunt with three phones. Check the start, ordered scans, finish, and results.
+- [ ] Test iOS Safari and Android Chrome on the production HTTPS URL. Test camera permission (including denial and retry), live scanning, and **Take a photo instead**.
+- [ ] Test adding the app to the home screen. In iOS Safari, open Share and choose **Add to Home Screen**. In Android Chrome, open the three-dot menu, choose **Add to Home screen** or **Install app**, and confirm. The hunt needs an internet connection.
 
-Log in, create an event, then on the event page: add checkpoints (name, hint, optional photo), mark exactly one as final,
-add routes and reorder steps with the arrows (the final checkpoint stays last). Use "QR print page" and the browser's Print.
-Set `NEXT_PUBLIC_APP_URL` to the production URL before printing QR codes.
-Once an event is not `draft`, checkpoints, routes and route order are locked; hints and photos stay editable.
+### During the event
 
-## Admin: teams (milestone 3)
+1. Resolve any issues listed under **Before you can start**, then select **Start event** and confirm.
+2. Watch the live dashboard for stalled teams and flagged scans.
+3. If a phone dies, log in on another phone with the same team credentials. Use **Advance** or **Reset** on the live dashboard if the organiser needs to intervene.
+4. Select **End event** and confirm when scanning should close.
+5. Open **Results** on the projector.
 
-Event page, "Teams": create 1-60 teams at a time (usernames `team01`, `team02`, ... continuing the numbering, because usernames are unique across all events).
-The credential slips appear right after creation. Print them then: passwords are not stored anywhere, so if lost use "Reset" next to the team to issue a new one.
-Assign routes per team or with "Assign evenly". Assignments lock once the event is not `draft`.
-Deleting an event also deletes its team logins.
+### After the event
 
-## Team screens (milestone 4)
-
-Sign in with a team username and password. The waiting screen checks for the start every five seconds while visible. Once live, follow the current hint, tap **Scan QR**, and point the camera at the printed checkpoint. Accepted scans unlock the next hint. After the final scan, follow the finish instruction and wait for the results.
-
-On the admin event page, resolve any issues listed under **Before you can start**, then press **Start event** and confirm. Use **End event** and confirm when teams should stop scanning.
-
-Before the event, open the Vercel HTTPS URL on both iOS Safari and Android Chrome. The in-app camera requires HTTPS on phones.
-
-- Allow camera access and scan an expected checkpoint without using a shutter.
-- Deny camera access, follow the displayed permission steps, and tap **Try again**.
-- Use **Take a photo instead** with a printed QR code, then repeat with a photo without a QR code.
-- Scan a checkpoint out of order and verify the message gives no information about where that checkpoint belongs.
-- While logged out, open a QR link with the phone's native camera, log in, and verify the scan is processed automatically.
-- Sign in on a second phone with the same team credentials and verify it shows the current hint or finish message.
-
-## Admin: live dashboard and results (milestone 5)
-
-- `/admin/events/[id]/live` fits team progress tiles and the latest 30 scans into one screen, with Teams and Feed tabs on phones. Open a tile for recent scans and live Advance or Reset controls. Resetting event progress clears all scans and team progress, keeps the setup, and returns the event to draft.
-- `/admin/events/[id]/results` shows a projector-friendly podium, full finish ranking and unfinished teams. Both pages refresh every five seconds while the event is live and the tab is visible.
-
-## Deploy
-
-Push to GitHub, import in Vercel, add the four env vars (set `NEXT_PUBLIC_APP_URL` to the production URL).
+- Use the Results screen to review final standings and unfinished teams.
+- Deleting the event also deletes its team accounts.
 
 ## Tests
 
-Run `npm run test:db` with Docker running. It applies all migrations to a temporary Postgres database, checks scan rules and live controls, and prints `ALL OK` on success.
-
-- The correct checkpoint is accepted and advances the team.
-- A wrong-order checkpoint is rejected without revealing checkpoint details.
-- The final checkpoint finishes the team and records the finish time.
-- A fast scan is accepted and flagged.
-- Re-scanning an accepted checkpoint leaves progress unchanged.
+Run `npx next typegen && npx tsc --noEmit`, `npm run lint`, and `npm run build`. Run `npm run test:db` with Docker for the scan and live-control tests against temporary Postgres. Success prints `ALL OK`.

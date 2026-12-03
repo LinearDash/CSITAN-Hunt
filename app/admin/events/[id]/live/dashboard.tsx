@@ -54,6 +54,7 @@ export function Dashboard({ teams, scans, eventId, live }: {
       </div>
       <div className="grid min-h-0 flex-1 gap-3 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <section id="panel-Teams" role="tabpanel" aria-label="Teams" className={`${tab === "Teams" ? "block" : "hidden"} min-h-0 overflow-y-auto overscroll-contain p-1 md:block`}>
+          {teams.length === 0 && <p className={card}>No teams yet.</p>}
           <div className="grid auto-rows-[76px] grid-cols-3 gap-2 md:grid-cols-[repeat(auto-fill,minmax(140px,1fr))]">
             {teams.map((team) => (
               <button key={team.id} type="button" aria-haspopup="dialog"

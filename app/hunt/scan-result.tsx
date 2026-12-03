@@ -15,7 +15,7 @@ const messages = {
   duplicate: { title: "Already scanned", line: "You already scanned this checkpoint.", button: "Back to my hint", icon: X },
   not_live: { title: "The event is not running", line: "Scanning is closed right now.", button: "Back", icon: X },
   finished: { title: "You have finished", line: null, button: "Continue", icon: Flag, success: true },
-  error: { title: "Something went wrong", line: "Check your connection and try again.", button: "Try again", icon: X },
+  error: { title: "Something went wrong", line: "Could not reach the server. Check your connection and scan again.", button: "Try again", icon: X },
 };
 
 export function ScanResult({ outcome, onRetry }: { outcome: ScanOutcome; onRetry?: () => void }) {
