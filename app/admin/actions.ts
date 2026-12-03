@@ -88,8 +88,10 @@ export async function setFinal(checkpointId: string, eventId: string) {
 
 export async function addRoute(eventId: string, form: FormData) {
   const db = await requireAdmin();
-  check((await db.from("routes").insert({ event_id: eventId, name: str(form, "name") })).error);
+  const { data, error } = await db.from("routes").insert({ event_id: eventId, name: str(form, "name") }).select("id").single();
+  check(error);
   check((await db.rpc("resync_routes", { p_event: eventId })).error);
+  check((await db.rpc("shuffle_route", { p_route: data!.id })).error);
   refresh(eventId);
 }
 

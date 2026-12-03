@@ -1,7 +1,22 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { createClient } from "@/lib/supabase/client";
+
+export function CheckpointAddForm({ action, className, children }: {
+  action: (form: FormData) => Promise<void>;
+  className: string;
+  children: ReactNode;
+}) {
+  const [revision, setRevision] = useState(0);
+
+  async function submit(form: FormData) {
+    await action(form);
+    setRevision((value) => value + 1);
+  }
+
+  return <form key={revision} action={submit} className={className}>{children}</form>;
+}
 
 // Uploads straight from the browser to the "hints" bucket (RLS allows admins only),
 // which avoids server upload size limits. The URL goes into a hidden form field.
