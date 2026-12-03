@@ -44,3 +44,13 @@ Deleting an event also deletes its team logins.
 ## Deploy
 
 Push to GitHub, import in Vercel, add the four env vars (set `NEXT_PUBLIC_APP_URL` to the production URL).
+
+## Tests
+
+Run `npm run test:db` with Docker running. It applies the migrations to a temporary Postgres database and tests the scan rules.
+
+- The correct checkpoint is accepted and advances the team.
+- A wrong-order checkpoint is rejected without revealing checkpoint details.
+- The final checkpoint finishes the team and records the finish time.
+- A fast scan is accepted and flagged.
+- Re-scanning an accepted checkpoint leaves progress unchanged.

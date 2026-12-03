@@ -42,4 +42,8 @@ QR codes are drawn server-side with the `qrcode` package as SVG.
 
 ## Scan flow
 
-Added in milestone 4 (one database function holds all the rules).
+Teams have no direct access to gameplay tables. The security-definer RPC `my_status` returns the calling team's progress and shows only its current hint while the event is live and the team is still playing.
+
+`process_scan` locks the team row so concurrent scans are processed in order. It records no scan outside a live event or after the team finishes. An accepted scan advances the team, and the last step records its finish time. Earlier steps are duplicates, out-of-order checkpoints are rejected, and unrecognised tokens or tokens from another event are recorded as unknown. Any recorded scan inside the minimum interval from the previous scan is flagged without affecting the result.
+
+`event_problems` checks readiness. `start_event` validates the setup before moving a draft event to live, and `end_event` moves a live event to ended. These functions run as the caller and use admin-only RLS.
