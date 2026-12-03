@@ -22,3 +22,9 @@ body {
   color: var(--color-ink);
   font-family: var(--font-sans), system-ui, sans-serif;
 }
+
+@layer base {
+  h1, h2, h3 { font-family: var(--font-heading), system-ui, sans-serif; letter-spacing: -0.01em; }
+  :focus-visible { outline: 3px solid var(--color-brand-blue); outline-offset: 2px; }
+  button, summary, a { -webkit-tap-highlight-color: transparent; }
+}

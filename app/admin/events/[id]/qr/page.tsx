@@ -1,5 +1,7 @@
 import QRCode from "qrcode";
+import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ArrowLeft } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { PrintButton } from "./print-button";
 
@@ -24,12 +26,25 @@ export default async function QrPage({ params }: PageProps<"/admin/events/[id]/q
 
   return (
     <div>
-      <div className="mb-6 flex items-center justify-between print:hidden">
-        <p className="text-sm text-ink/70">QR codes point to {base}. Check this is the production URL before printing.</p>
-        <PrintButton />
+      <div className="mb-8 space-y-4 print:hidden">
+        <Link href={`/admin/events/${id}`} className="inline-flex items-center gap-1.5 text-sm font-medium text-ink/60 hover:text-ink">
+          <ArrowLeft size={16} /> Back to {event.name}
+        </Link>
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h1 className="font-heading text-3xl font-semibold">QR codes</h1>
+            <p className="mt-1 text-sm text-ink/70">
+              Codes point to <span className="font-medium">{base}</span>. Check this is the production URL before printing.
+            </p>
+          </div>
+          <PrintButton />
+        </div>
       </div>
       {codes.map((c) => (
-        <section key={c.id} className="mb-10 break-after-page text-center">
+        <section
+          key={c.id}
+          className="mx-auto mb-8 max-w-md break-after-page rounded-2xl border border-ink/5 bg-white p-6 text-center shadow-card print:mb-0 print:max-w-none print:border-0 print:shadow-none"
+        >
           <h2 className="font-heading text-3xl font-semibold">{c.name}</h2>
           <div className="mx-auto mt-6 w-full max-w-md" dangerouslySetInnerHTML={{ __html: c.svg }} />
         </section>

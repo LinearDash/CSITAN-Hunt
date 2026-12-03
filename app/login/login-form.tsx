@@ -2,27 +2,26 @@
 
 import { useActionState } from "react";
 import { signIn } from "./actions";
+import { btn, card, input, label } from "@/app/admin/ui";
 
 export function LoginForm({ next }: { next: string }) {
   const [error, action, pending] = useActionState(signIn, null);
-  const field = "mt-1 w-full rounded-xl border border-ink/15 bg-white px-4 py-3 text-lg";
 
   return (
-    <form action={action} className="mt-8 space-y-5 rounded-2xl bg-white p-6 shadow-card">
+    <form action={action} className={`${card} space-y-5`}>
       <input type="hidden" name="next" value={next} />
-      <label className="block text-sm font-medium">
+      <label className={label}>
         Username
-        <input name="login" required autoCapitalize="none" autoCorrect="off" autoComplete="username" className={field} />
+        <input name="login" required autoCapitalize="none" autoCorrect="off" autoComplete="username" className={`${input} text-lg`} />
       </label>
-      <label className="block text-sm font-medium">
+      <label className={label}>
         Password
-        <input name="password" type="password" required autoComplete="current-password" className={field} />
+        <input name="password" type="password" required autoComplete="current-password" className={`${input} text-lg`} />
       </label>
-      {error && <p className="rounded-lg bg-tint-red px-3 py-2 text-sm text-brand-red">{error}</p>}
-      <button
-        disabled={pending}
-        className="w-full rounded-xl bg-brand-red py-4 text-lg font-semibold text-white disabled:opacity-60"
-      >
+      {error && (
+        <p role="alert" className="rounded-xl bg-tint-red px-4 py-3 text-sm font-medium text-brand-red">{error}</p>
+      )}
+      <button disabled={pending} className={`${btn} w-full text-lg`}>
         {pending ? "Logging in..." : "Log in"}
       </button>
     </form>
