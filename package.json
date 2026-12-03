@@ -8,7 +8,11 @@
     "start": "next start",
     "lint": "eslint",
     "test:db": "bash supabase/tests/run.sh",
-    "create-admin": "tsx --env-file=.env.local scripts/create-admin.mts"
+    "create-admin": "tsx --env-file=.env.local scripts/create-admin.mts",
+    "db:login": "supabase login",
+    "db:link": "supabase link",
+    "db:status": "supabase migration list",
+    "db:push": "supabase db push"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
@@ -31,6 +35,7 @@
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.0",
+    "supabase": "2.122.1",
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.15",
     "typescript": "^5"

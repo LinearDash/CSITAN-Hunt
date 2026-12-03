@@ -19,18 +19,32 @@ Run `npm install`, copy `.env.example` to `.env.local`, and fill in the four var
 2. Set all four variables above for Production. Set `NEXT_PUBLIC_APP_URL` to the exact production URL.
 3. Deploy, then open the production URL over HTTPS. Redeploy after changing `NEXT_PUBLIC_APP_URL` and reprint any QR codes that pointed to the old address.
 
+## Database migrations from the terminal
+
+1. Run `npm install` and `npm run db:login`.
+2. Run `npm run db:link -- --project-ref <ref>`. The project ref is the part of the project URL before `.supabase.co`. The pinned CLI can connect using your login. If it asks for the database password, enter it. You can reset a forgotten password under **Project Settings > Database** in the Supabase dashboard.
+3. For the existing project where the six migrations were run by hand in the SQL editor, record those migrations as applied once:
+
+   ```sh
+   npx supabase migration repair --status applied 20261203000000
+   npx supabase migration repair --status applied 20261203000100
+   npx supabase migration repair --status applied 20261203000200
+   npx supabase migration repair --status applied 20261203000300
+   npx supabase migration repair --status applied 20261203000400
+   npx supabase migration repair --status applied 20261203000500
+   npm run db:status
+   ```
+
+   Confirm all six timestamps appear in both the **Local** and **Remote** columns before the first push. For a new, empty project, skip the repair commands and use the push workflow below to apply the initial migrations.
+
+For each new migration, add `supabase/migrations/<timestamp>_name.sql` with a timestamp greater than the last migration's. Run `npm run test:db` first, then run `npm run db:push`. Review the pending migrations at the CLI prompt before confirming. Never edit an already pushed migration. The CLI reads migration SQL from `supabase/migrations/` only. `supabase/reset_all.sql` wipes data and is not a migration.
+
 ## Event-day checklist
 
 ### Before the event
 
 - [ ] Wake the Supabase project and verify it responds.
-- [ ] For initial setup, apply these files in `supabase/migrations/` in order, using the SQL editor or a linked Supabase CLI.
-  1. `20261203000000_foundation.sql`
-  2. `20261203000100_admin_setup.sql`
-  3. `20261203000200_teams.sql`
-  4. `20261203000300_gameplay.sql`
-  5. `20261203000400_route_shuffle.sql`
-  6. `20261203000500_live_control.sql`
+- [ ] Follow [Database migrations from the terminal](#database-migrations-from-the-terminal) to set up migration history and apply pending migrations.
 - [ ] Verify the four environment variables above. Confirm the Vercel production URL matches `NEXT_PUBLIC_APP_URL`.
 - [ ] Run `npm run create-admin` with the local environment configured. Enter an email and password, then use them at `/login`.
 - [ ] Create a draft event. Add checkpoints with hints and an optional photo, mark one checkpoint final, create routes, then create teams and assign routes.
