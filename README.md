@@ -41,6 +41,21 @@ The credential slips appear right after creation. Print them then: passwords are
 Assign routes per team or with "Assign evenly". Assignments lock once the event is not `draft`.
 Deleting an event also deletes its team logins.
 
+## Team screens (milestone 4)
+
+Sign in with a team username and password. The waiting screen checks for the start every five seconds while visible. Once live, follow the current hint, tap **Scan QR**, and point the camera at the printed checkpoint. Accepted scans unlock the next hint. After the final scan, follow the finish instruction and wait for the results.
+
+On the admin event page, resolve any issues listed under **Before you can start**, then press **Start event** and confirm. Use **End event** and confirm when teams should stop scanning.
+
+Before the event, open the Vercel HTTPS URL on both iOS Safari and Android Chrome. The in-app camera requires HTTPS on phones.
+
+- Allow camera access and scan an expected checkpoint without using a shutter.
+- Deny camera access, follow the displayed permission steps, and tap **Try again**.
+- Use **Take a photo instead** with a printed QR code, then repeat with a photo without a QR code.
+- Scan a checkpoint out of order and verify the message gives no information about where that checkpoint belongs.
+- While logged out, open a QR link with the phone's native camera, log in, and verify the scan is processed automatically.
+- Sign in on a second phone with the same team credentials and verify it shows the current hint or finish message.
+
 ## Deploy
 
 Push to GitHub, import in Vercel, add the four env vars (set `NEXT_PUBLIC_APP_URL` to the production URL).

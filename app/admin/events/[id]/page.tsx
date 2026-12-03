@@ -8,6 +8,7 @@ import { ConfirmButton } from "../../confirm-button";
 import { StatusBadge } from "../../status-badge";
 import { btn, btnDanger, btnPlain, card, input, label, sectionTitle } from "../../ui";
 import { Checkpoints } from "./checkpoints";
+import { EventControls } from "./event-controls";
 import { Routes } from "./routes";
 
 export default async function EventPage({ params }: PageProps<"/admin/events/[id]">) {
@@ -21,8 +22,12 @@ export default async function EventPage({ params }: PageProps<"/admin/events/[id
   ]);
   if (!event.data) notFound();
 
-  const e = event.data as EventRow;
+  const e = event.data as EventRow & { started_at: string | null };
   const locked = e.status !== "draft";
+  const readiness = locked ? null : await db.rpc("event_problems", { p_event: id });
+  const problems: string[] = readiness?.error
+    ? [readiness.error.message]
+    : readiness?.data ?? [];
 
   return (
     <div className="space-y-10">
@@ -34,6 +39,7 @@ export default async function EventPage({ params }: PageProps<"/admin/events/[id
           <h1 className="font-heading text-3xl font-bold">{e.name}</h1>
           <StatusBadge status={e.status} />
         </div>
+        <EventControls key={e.status} eventId={id} status={e.status} startedAt={e.started_at} problems={problems} />
         <div className="flex flex-wrap gap-3">
           <Link href={`/admin/events/${id}/teams`} className={btnPlain}><Users size={18} /> Teams</Link>
           <Link href={`/admin/events/${id}/qr`} className={btnPlain}><QrCode size={18} /> QR print page</Link>
