@@ -28,7 +28,7 @@ export function CameraScanner() {
   const busy = useRef(false);
   const recentScans = useRef(new Map<string, number>());
   const [paused, setPaused] = useState(false);
-  const [cameraError, setCameraError] = useState(false);
+  const [cameraError, setCameraError] = useState<string | null>(null);
   const [photoError, setPhotoError] = useState(false);
   const [revision, setRevision] = useState(0);
   const [outcome, setOutcome] = useState<ScanOutcome | null>(null);
@@ -112,8 +112,8 @@ export function CameraScanner() {
 
   return (
     <section className="space-y-4">
-      {cameraError ? (
-        <CameraHelp onRetry={() => setCameraError(false)} />
+      {cameraError !== null ? (
+        <CameraHelp errorName={cameraError} onRetry={() => setCameraError(null)} />
       ) : (
         <figure>
           <div className="relative aspect-square overflow-hidden rounded-2xl border-[3px] border-ink bg-ink shadow-pop">
@@ -121,16 +121,20 @@ export function CameraScanner() {
               key={revision}
               ref={camera}
               formats={["qr_code"]}
-              constraints={{ facingMode: { ideal: "environment" } }}
+              constraints={{
+                facingMode: { ideal: "environment" },
+                width: { ideal: 1280 },
+                height: { ideal: 720 },
+              }}
               components={{ finder: false }}
               styles={{ container: { width: "100%", height: "100%" }, video: { objectFit: "cover" } }}
               sound={false}
               allowMultiple
               scanDelay={300}
               paused={paused}
-              onError={() => {
+              onError={({ cause }) => {
                 stopCamera();
-                setCameraError(true);
+                setCameraError(cause instanceof DOMException || cause instanceof Error ? cause.name : "");
               }}
               onScan={([match]) => {
                 if (busy.current || !match) return;
