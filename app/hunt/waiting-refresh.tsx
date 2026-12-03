@@ -7,7 +7,7 @@ export function WaitingRefresh() {
   const router = useRouter();
   useEffect(() => {
     const timer = window.setInterval(() => {
-      if (document.visibilityState === "visible") router.refresh();
+      if (navigator.onLine && document.visibilityState === "visible") router.refresh();
     }, 5000);
     return () => window.clearInterval(timer);
   }, [router]);
