@@ -10,7 +10,8 @@ import { WaitingRefresh } from "./waiting-refresh";
 export default async function HuntPage() {
   const db = await requireTeam();
   const { data, error } = await db.rpc("my_status");
-  const status: TeamStatus | null = error ? null : data;
+  if (error) throw error;
+  const status: TeamStatus | null = data;
 
   return (
     <HuntFrame>
@@ -44,6 +45,15 @@ function TeamHome({ status }: { status: TeamStatus | null }) {
       <section className={centered}>
         <h1 className={resultTitle}>The event has ended.</h1>
         <p className="text-lg font-semibold">Please wait for the results.</p>
+      </section>
+    );
+  }
+
+  if (status.total_steps === 0) {
+    return (
+      <section className={`${centered} ${card} text-lg font-semibold`}>
+        {status.event_status === "draft" && <WaitingRefresh />}
+        <h1>No route has been assigned to your team yet. Please ask an organiser.</h1>
       </section>
     );
   }
@@ -86,7 +96,7 @@ function CurrentHint({ status }: { status: TeamStatus }) {
       )}
       <div className={`${card} space-y-3`}>
         {hint_text === null ? (
-          <p className="text-[19px] leading-[1.45] font-semibold">Your route has not been assigned yet. Ask an organiser.</p>
+          <p className="text-[19px] leading-[1.45] font-semibold">Your current hint is unavailable. Please ask an organiser.</p>
         ) : (
           <>
             <h2 className={`${sticker} inline-block bg-brand-blue!`}>Hint {step_number}</h2>
