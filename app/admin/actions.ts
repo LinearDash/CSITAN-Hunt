@@ -106,3 +106,21 @@ export async function moveStep(routeId: string, checkpointId: string, dir: numbe
   check((await db.rpc("move_route_step", { p_route: routeId, p_checkpoint: checkpointId, p_dir: dir })).error);
   refresh(eventId);
 }
+
+export async function startEvent(eventId: string): Promise<{ error?: string }> {
+  const db = await requireAdmin();
+  const { error } = await db.rpc("start_event", { p_event: eventId });
+  if (error) return { error: error.message };
+  refresh(eventId);
+  revalidatePath("/admin");
+  return {};
+}
+
+export async function endEvent(eventId: string): Promise<{ error?: string }> {
+  const db = await requireAdmin();
+  const { error } = await db.rpc("end_event", { p_event: eventId });
+  if (error) return { error: error.message };
+  refresh(eventId);
+  revalidatePath("/admin");
+  return {};
+}

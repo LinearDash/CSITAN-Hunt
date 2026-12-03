@@ -41,6 +41,14 @@ QR codes are drawn server-side with the `qrcode` package as SVG.
 `app/admin/events/[id]/teams` holds the page and its actions (each starts with `requireAdmin()`). Team rows use the admin's RLS client; the service-role client only creates auth users, rolls a failed batch back, resets passwords, and (in `deleteEvent`) removes team logins.
 `teams.username` is globally unique; the login email is `<username>@hunt.local`. A trigger refuses team creation and route changes once the event is not draft. `assign_routes_evenly` does the round-robin in one statement.
 
+## Team screens and scanner
+
+- `/hunt` reads `my_status()` on the server. While waiting, the visible page polls every five seconds with `router.refresh()`.
+- `/hunt/scan` scans continuously in the camera viewfinder and can also decode a photo. `/scan/[token]` submits once on mount after the login redirect and shares the result screen.
+- `requireTeam()` checks the signed-in user's profile, redirects admins and logged-out visitors, and returns the user-scoped Supabase client. Every team page and scan action calls it. The RPCs enforce team membership and game rules.
+
+`@yudiel/react-qr-scanner` 2.6.0 was published in May 2026, while `html5-qrcode` 2.3.8 was published in April 2023. The scanner documents iOS Safari and mobile Chrome support. Its package entry is about 81 KiB before bundling, and its 925 KiB ZXing WASM reader loads separately from the app's own assets. Both camera frames and photos use that reader. Once loaded, the decoder works without a network connection. Submitting scans still requires the server.
+
 ## Scan flow
 
 Teams have no direct access to gameplay tables. The security-definer RPC `my_status` returns the calling team's progress and shows only its current hint while the event is live and the team is still playing.
