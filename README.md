@@ -58,7 +58,7 @@ Before the event, open the Vercel HTTPS URL on both iOS Safari and Android Chrom
 
 ## Admin: live dashboard and results (milestone 5)
 
-- `/admin/events/[id]/live` shows team progress, last scan times, flagged counts and the latest 30 scans. Admins can advance or reset individual teams while live. Resetting event progress clears all scans and team progress, keeps the setup, and returns the event to draft.
+- `/admin/events/[id]/live` fits team progress tiles and the latest 30 scans into one screen, with Teams and Feed tabs on phones. Open a tile for recent scans and live Advance or Reset controls. Resetting event progress clears all scans and team progress, keeps the setup, and returns the event to draft.
 - `/admin/events/[id]/results` shows a projector-friendly podium, full finish ranking and unfinished teams. Both pages refresh every five seconds while the event is live and the tab is visible.
 
 ## Deploy
