@@ -1,6 +1,7 @@
 "use client";
 
 import { Printer } from "lucide-react";
+import { Logo } from "@/components/logo";
 import { btn } from "@/app/admin/ui";
 import type { Slip } from "./actions";
 
@@ -17,7 +18,10 @@ export function Slips({ slips, loginUrl }: { slips: Slip[]; loginUrl: string }) 
       <div className="grid gap-3 sm:grid-cols-2">
       {slips.map(({ username, displayName, password }) => (
         <article key={username} className="break-inside-avoid rounded-xl border-[3px] border-dashed border-ink bg-white p-4">
-          <h3 className="font-heading text-lg font-semibold">{displayName}</h3>
+          <div className="flex items-center justify-between gap-3">
+            <h3 className="font-heading text-lg font-semibold">{displayName}</h3>
+            <Logo height={28} />
+          </div>
           <p className="break-all text-sm text-ink/80">{loginUrl}</p>
           <dl className="mt-3 space-y-2 text-sm text-ink/80">
             <div>
