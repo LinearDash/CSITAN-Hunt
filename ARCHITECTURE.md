@@ -29,6 +29,8 @@ Checkpoint and route structure and team assignments lock after draft. Hints and 
 
 ## Migrations
 
+Push new SQL files from `supabase/migrations/` to the linked project with `npm run db:push`. The [terminal migration workflow](README.md#database-migrations-from-the-terminal) covers recording the six migrations already applied by hand.
+
 The `20261203` migrations run in this order.
 
 | Suffix | Contents |
