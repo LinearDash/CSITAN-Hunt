@@ -1,4 +1,4 @@
-// Creates an admin account. Run: npm run create-admin
+// Creates an admin account. Run: npm run create-admin  (.mts so top-level await works)
 // Reads Supabase URL and service-role key from .env.local. Safe to run repeatedly.
 import { input, password } from "@inquirer/prompts";
 import { createClient } from "@supabase/supabase-js";

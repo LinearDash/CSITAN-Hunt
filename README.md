@@ -19,13 +19,20 @@ QR treasure hunt web app for CSITAN. Next.js + Supabase. Full spec: `CSITAN-Hunt
 ## Database setup
 
 1. Run `supabase/reset_all.sql` in the Supabase SQL editor (wipes everything), then delete the `hints` storage bucket in the dashboard.
-2. Apply the migration: paste `supabase/migrations/20261203000000_foundation.sql` into the SQL editor and run it.
+2. Apply every file in `supabase/migrations/` in name order: paste each into the SQL editor and run it.
    (Or with the Supabase CLI: `supabase link` then `supabase db push`.)
 
 ## Create an admin
 
 `npm run create-admin` asks for an email and password, then creates a confirmed user with `is_admin = true`.
 Run it again to add more admins. Log in at `/login` with that email.
+
+## Admin: setting up an event (milestone 2)
+
+Log in, create an event, then on the event page: add checkpoints (name, hint, optional photo), mark exactly one as final,
+add routes and reorder steps with the arrows (the final checkpoint stays last). Use "QR print page" and the browser's Print.
+Set `NEXT_PUBLIC_APP_URL` to the production URL before printing QR codes.
+Once an event is not `draft`, checkpoints, routes and route order are locked; hints and photos stay editable.
 
 ## Deploy
 
