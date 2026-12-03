@@ -65,4 +65,6 @@ Teams have no direct access to gameplay tables. The security-definer RPC `my_sta
 
 These functions run under admin RLS and lock team rows before the event row in the same order as `process_scan`. The live dashboard reads the latest 30 scans and uses the invoker view `team_scan_summary` for exact flag counts and last scan times.
 
+The one-screen dashboard puts team tiles beside a filterable, independently scrolling scan feed. On phones, tabs switch between the two. One team dialog holds progress controls and up to five matching entries from the loaded feed.
+
 The dashboard and results page use `router.refresh()` every five seconds while live and visible, and refresh on returning to a live tab. The results rank finished teams by ascending `finished_at`. Exact ties share the same rank, and duration is measured from `started_at`.
