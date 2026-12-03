@@ -35,3 +35,8 @@ body {
 @media print {
   body { background: #fff; }
 }
+
+@keyframes hunt-route-draw {
+  from { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  80%, to { stroke-dasharray: 1; stroke-dashoffset: 0; }
+}
