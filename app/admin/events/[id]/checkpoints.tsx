@@ -3,7 +3,7 @@ import type { Checkpoint } from "@/lib/types";
 import { addCheckpoint, deleteCheckpoint, setFinal, updateCheckpoint } from "../../actions";
 import { ConfirmButton } from "../../confirm-button";
 import { btn, btnDanger, btnPlain, card, input, label, sectionTitle } from "../../ui";
-import { PhotoField } from "./photo-field";
+import { CheckpointAddForm, PhotoField } from "./photo-field";
 
 // When locked (event not draft) only hint text and photo can change.
 export function Checkpoints({ eventId, checkpoints, locked }: { eventId: string; checkpoints: Checkpoint[]; locked: boolean }) {
@@ -68,7 +68,7 @@ export function Checkpoints({ eventId, checkpoints, locked }: { eventId: string;
       )}
 
       {!locked && (
-        <form action={addCheckpoint.bind(null, eventId)} className={`${card} space-y-4`}>
+        <CheckpointAddForm action={addCheckpoint.bind(null, eventId)} className={`${card} space-y-4`}>
           <h3 className="font-heading text-lg font-semibold">Add checkpoint</h3>
           <label className={label}>
             Name
@@ -81,7 +81,7 @@ export function Checkpoints({ eventId, checkpoints, locked }: { eventId: string;
           </label>
           <PhotoField eventId={eventId} initialUrl={null} />
           <button className={btn}>Add checkpoint</button>
-        </form>
+        </CheckpointAddForm>
       )}
     </section>
   );

@@ -32,6 +32,7 @@ Teams log in as `username@hunt.local`; the login form adds the suffix.
 
 Database triggers freeze checkpoints, routes and route steps once an event is not `draft` (hint text and photo stay editable) and refuse to delete a live event.
 SQL functions keep routes valid: `resync_routes` (every route has every checkpoint once, final last), `move_route_step`, `set_final_checkpoint`.
+After syncing a newly added route, `shuffle_route` randomizes its normal checkpoints and keeps the final checkpoint last.
 Photos upload from the browser straight to the `hints` bucket (admin-only by RLS), avoiding server upload size limits. Old photo files are not deleted when replaced.
 QR codes are drawn server-side with the `qrcode` package as SVG.
 
