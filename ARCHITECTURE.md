@@ -56,3 +56,13 @@ Teams have no direct access to gameplay tables. The security-definer RPC `my_sta
 `process_scan` locks the team row so concurrent scans are processed in order. It records no scan outside a live event or after the team finishes. An accepted scan advances the team, and the last step records its finish time. Earlier steps are duplicates, out-of-order checkpoints are rejected, and unrecognised tokens or tokens from another event are recorded as unknown. Any recorded scan inside the minimum interval from the previous scan is flagged without affecting the result.
 
 `event_problems` checks readiness. `start_event` validates the setup before moving a draft event to live, and `end_event` moves a live event to ended. These functions run as the caller and use admin-only RLS.
+
+## Live control
+
+- `advance_team` moves a live, unfinished team one step forward and stamps the finish time at the final step. It writes no scan.
+- `reset_team` clears one live team's progress, finish time and scan history.
+- `reset_event_progress` clears every team's progress, finish time and scans for a live or ended event. It preserves the setup and returns the event to draft with both lifecycle timestamps cleared. The existing triggers allow this update because checkpoint, route and assignment fields are untouched and no event is deleted.
+
+These functions run under admin RLS and lock team rows before the event row in the same order as `process_scan`. The live dashboard reads the latest 30 scans and uses the invoker view `team_scan_summary` for exact flag counts and last scan times.
+
+The dashboard and results page use `router.refresh()` every five seconds while live and visible, and refresh on returning to a live tab. The results rank finished teams by ascending `finished_at`. Exact ties share the same rank, and duration is measured from `started_at`.
