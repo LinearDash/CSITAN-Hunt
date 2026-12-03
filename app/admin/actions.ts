@@ -124,3 +124,32 @@ export async function endEvent(eventId: string): Promise<{ error?: string }> {
   revalidatePath("/admin");
   return {};
 }
+
+export async function advanceTeam(eventId: string, teamId: string): Promise<{ error?: string }> {
+  const db = await requireAdmin();
+  const { error } = await db.rpc("advance_team", { p_team: teamId });
+  if (error) return { error: error.message };
+  revalidatePath(`/admin/events/${eventId}/live`);
+  revalidatePath(`/admin/events/${eventId}/results`);
+  return {};
+}
+
+export async function resetTeam(eventId: string, teamId: string): Promise<{ error?: string }> {
+  const db = await requireAdmin();
+  const { error } = await db.rpc("reset_team", { p_team: teamId });
+  if (error) return { error: error.message };
+  revalidatePath(`/admin/events/${eventId}/live`);
+  revalidatePath(`/admin/events/${eventId}/results`);
+  return {};
+}
+
+export async function resetEventProgress(eventId: string): Promise<{ error?: string }> {
+  const db = await requireAdmin();
+  const { error } = await db.rpc("reset_event_progress", { p_event: eventId });
+  if (error) return { error: error.message };
+  refresh(eventId);
+  revalidatePath(`/admin/events/${eventId}/live`);
+  revalidatePath(`/admin/events/${eventId}/results`);
+  revalidatePath("/admin");
+  return {};
+}

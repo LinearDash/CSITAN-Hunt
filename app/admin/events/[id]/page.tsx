@@ -43,6 +43,8 @@ export default async function EventPage({ params }: PageProps<"/admin/events/[id
         <div className="flex flex-wrap gap-3">
           <Link href={`/admin/events/${id}/teams`} className={btnPlain}><Users size={18} /> Teams</Link>
           <Link href={`/admin/events/${id}/qr`} className={btnPlain}><QrCode size={18} /> QR print page</Link>
+          {locked && <Link href={`/admin/events/${id}/live`} className={btnPlain}>Live dashboard</Link>}
+          {e.status === "ended" && <Link href={`/admin/events/${id}/results`} className={btnPlain}>Results</Link>}
         </div>
       </div>
 
