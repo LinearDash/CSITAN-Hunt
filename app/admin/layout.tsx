@@ -7,15 +7,15 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
   await requireAdmin();
   return (
     <>
-      <header className="sticky top-0 z-10 border-b border-ink/10 bg-white/90 backdrop-blur print:hidden">
+      <header className="sticky top-0 z-10 border-b-[3px] border-ink bg-teal text-white print:hidden">
         <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-3">
-          <Link href="/admin" className="flex items-center gap-2 font-heading text-lg font-semibold">
-            <span className="h-3 w-3 rounded-full bg-brand-red" />
+          <Link href="/admin" className="flex items-center gap-2 font-heading text-xl font-bold">
+            <span className="h-4 w-4 rounded-md border-2 border-ink bg-brand-red" />
             CSITAN Hunt
-            <span className="rounded-md bg-tint-blue px-2 py-0.5 text-xs font-semibold text-brand-blue">Admin</span>
+            <span className="rounded-md border-2 border-ink bg-white px-2 py-0.5 text-xs font-bold text-ink">Admin</span>
           </Link>
           <form action={signOut}>
-            <button className="flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-medium text-ink/70 hover:bg-ink/5">
+            <button className="flex min-h-11 items-center gap-2 rounded-xl border-2 border-ink bg-white px-3 text-sm font-bold text-ink">
               <LogOut size={16} /> Log out
             </button>
           </form>

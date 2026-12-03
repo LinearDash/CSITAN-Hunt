@@ -16,8 +16,8 @@ export default async function Home() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center px-6">
       <div className={`${card} space-y-3`}>
-        <h1 className="font-heading text-2xl font-semibold">Signed in</h1>
-        <p className="text-ink/70">The hunt screen is not built yet.</p>
+        <h1 className="font-heading text-2xl font-bold">Signed in</h1>
+        <p className="font-medium">The hunt screen is not built yet.</p>
         <form action={signOut} className="pt-2">
           <button className={btnPlain}><LogOut size={18} /> Log out</button>
         </form>

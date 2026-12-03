@@ -19,7 +19,7 @@ export function LoginForm({ next }: { next: string }) {
         <input name="password" type="password" required autoComplete="current-password" className={`${input} text-lg`} />
       </label>
       {error && (
-        <p role="alert" className="rounded-xl bg-tint-red px-4 py-3 text-sm font-medium text-brand-red">{error}</p>
+        <p role="alert" className="rounded-xl border-[3px] border-ink bg-tint-red px-4 py-3 text-sm font-bold text-brand-red">{error}</p>
       )}
       <button disabled={pending} className={`${btn} w-full text-lg`}>
         {pending ? "Logging in..." : "Log in"}

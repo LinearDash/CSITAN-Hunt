@@ -7,22 +7,22 @@ import { btn, btnDanger, card, input, label, sectionTitle } from "../../ui";
 // Every route holds every checkpoint; the final checkpoint is always last and cannot move.
 export function Routes({ eventId, routes, checkpoints, locked }: { eventId: string; routes: Route[]; checkpoints: Checkpoint[]; locked: boolean }) {
   const byId = new Map(checkpoints.map((c) => [c.id, c]));
-  const arrow = "grid h-11 w-11 place-items-center rounded-xl border border-ink/20 bg-white hover:bg-ink/5";
+  const arrow = "grid h-11 w-11 place-items-center rounded-xl border-[3px] border-ink bg-white shadow-pop-sm active:translate-x-[3px] active:translate-y-[3px] active:shadow-none";
 
   return (
     <section className="space-y-3">
       <div className="flex items-baseline gap-3">
         <h2 className={sectionTitle}>Routes</h2>
-        <span className="rounded-full bg-ink/5 px-2.5 py-0.5 text-sm text-ink/70">{routes.length}</span>
+        <span className="rounded-lg border-2 border-ink bg-white px-2.5 py-0.5 text-sm font-bold">{routes.length}</span>
       </div>
-      <p className="text-sm text-ink/70">Each route visits all checkpoints in a different order and ends at the final one.</p>
+      <p className="text-sm text-ink/80">Each route visits all checkpoints in a different order and ends at the final one.</p>
 
       {routes.map((r) => {
         const steps = [...r.route_steps].sort((a, b) => a.step_order - b.step_order);
         return (
           <div key={r.id} className={card}>
             <div className="flex items-center justify-between gap-3">
-              <h3 className="font-heading text-lg font-semibold">{r.name}</h3>
+              <h3 className="font-heading text-lg font-bold">{r.name}</h3>
               {!locked && (
                 <form action={deleteRoute.bind(null, r.id, eventId)}>
                   <ConfirmButton message={`Delete route "${r.name}"?`} className={btnDanger}>Delete route</ConfirmButton>
@@ -33,17 +33,17 @@ export function Routes({ eventId, routes, checkpoints, locked }: { eventId: stri
               {steps.map((s, i) => {
                 const c = byId.get(s.checkpoint_id);
                 return (
-                  <li key={s.checkpoint_id} className="flex items-center gap-3 rounded-xl bg-paper p-2">
+                  <li key={s.checkpoint_id} className="flex items-center gap-3 rounded-xl border-2 border-ink bg-paper p-2">
                     <span
-                      className={`grid h-9 w-9 shrink-0 place-items-center rounded-full text-sm font-semibold ${
-                        c?.is_final ? "bg-tint-red text-brand-red" : "bg-tint-blue text-brand-blue"
+                      className={`grid h-9 w-9 shrink-0 place-items-center rounded-full border-2 border-ink text-sm font-bold ${
+                        c?.is_final ? "bg-brand-red text-white" : "bg-brand-blue text-ink"
                       }`}
                     >
                       {c?.is_final ? <Flag size={16} /> : i + 1}
                     </span>
                     <span className="min-w-0 flex-1 truncate font-medium">
                       {c?.name}
-                      {c?.is_final && <span className="ml-2 text-sm font-normal text-ink/60">final</span>}
+                      {c?.is_final && <span className="ml-2 text-sm font-normal text-ink/80">final</span>}
                     </span>
                     {!locked && c && !c.is_final && (
                       <div className="flex gap-2">
@@ -63,7 +63,7 @@ export function Routes({ eventId, routes, checkpoints, locked }: { eventId: stri
         );
       })}
       {routes.length === 0 && (
-        <p className="rounded-2xl border border-dashed border-ink/20 p-6 text-center text-ink/60">No routes yet.</p>
+        <p className="rounded-2xl border-[3px] border-dashed border-ink bg-white/60 p-6 text-center">No routes yet.</p>
       )}
 
       {!locked && (

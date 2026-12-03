@@ -9,6 +9,10 @@
 - `scripts/create-admin.mts` interactive admin creation.
 - `supabase/migrations/` the schema. `supabase/reset_all.sql` wipes a project.
 
+## Look
+
+"Arcade Pop": amber dotted background, 3px ink outlines, hard offset shadows, flat colour blocks, teal admin header. Shared class strings live in `app/admin/ui.ts`; colours and shadows are tokens in `app/globals.css`.
+
 ## Roles
 
 `profiles.is_admin = true` means admin, otherwise team. Only `display_name` is editable by users (column grants).
