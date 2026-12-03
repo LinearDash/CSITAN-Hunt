@@ -21,7 +21,9 @@ if ((attempt == 60)); then
   exit 1
 fi
 
-for file in supabase/tests/stubs.sql supabase/migrations/*.sql supabase/tests/scan.test.sql; do
+for file in supabase/tests/stubs.sql supabase/migrations/*.sql; do
   docker exec -i "$container" psql -U postgres -v ON_ERROR_STOP=1 < "$file"
 done
+cat supabase/tests/scan.test.sql supabase/tests/live.test.sql |
+  docker exec -i "$container" psql -U postgres -v ON_ERROR_STOP=1
 echo 'ALL OK'
