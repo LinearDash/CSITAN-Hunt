@@ -12,7 +12,7 @@ function toEmail(login: string) {
 
 export async function signIn(_prev: string | null, form: FormData) {
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword({
+  const { data, error } = await supabase.auth.signInWithPassword({
     email: toEmail(String(form.get("login") ?? "")),
     password: String(form.get("password") ?? ""),
   });
@@ -20,7 +20,23 @@ export async function signIn(_prev: string | null, form: FormData) {
 
   // Only allow same-site paths as the post-login destination.
   const next = String(form.get("next") ?? "");
-  redirect(next.startsWith("/") && !next.startsWith("//") ? next : "/");
+  const destination = next.startsWith("/") && !next.startsWith("//") ? next : "/";
+
+  if (data.user) {
+    const { data: profile, error: profileError } = await supabase
+      .from("profiles")
+      .select("is_admin")
+      .eq("id", data.user.id)
+      .maybeSingle();
+
+    if (!profileError && profile?.is_admin) {
+      const adminNext = destination.startsWith("/admin") &&
+        new URL(destination, "http://localhost").pathname.startsWith("/admin");
+      redirect(adminNext ? destination : "/admin");
+    }
+  }
+
+  redirect(destination);
 }
 
 export async function signOut() {
