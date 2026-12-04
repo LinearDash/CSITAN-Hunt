@@ -15,6 +15,7 @@ export default async function HuntPage() {
 
   return (
     <HuntFrame>
+      <WaitingRefresh />
       <TeamHome status={status} />
       <form action={signOut} className="mt-auto text-center">
         <button className="min-h-12 px-4 text-sm font-semibold underline underline-offset-4">Log out</button>
@@ -52,7 +53,6 @@ function TeamHome({ status }: { status: TeamStatus | null }) {
   if (status.total_steps === 0) {
     return (
       <section className={`${centered} ${card} text-lg font-semibold`}>
-        {status.event_status === "draft" && <WaitingRefresh />}
         <h1>No route has been assigned to your team yet. Please ask an organiser.</h1>
       </section>
     );
@@ -61,7 +61,6 @@ function TeamHome({ status }: { status: TeamStatus | null }) {
   if (status.event_status === "draft") {
     return (
       <section className={centered}>
-        <WaitingRefresh />
         <div aria-hidden="true" className="mb-6 flex justify-center gap-3">
           {["bg-brand-red", "bg-brand-blue [animation-delay:140ms]", "bg-white [animation-delay:280ms]"].map((color) => (
             <span key={color} className={`size-12 rounded-lg border-[3px] border-ink shadow-pop-sm motion-safe:animate-[hunt-bounce_1.4s_ease-in-out_infinite] ${color}`} />
