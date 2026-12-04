@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createClient } from "@/lib/supabase/client";
 
 export function CheckpointAddForm({ action, className, children }: {
@@ -24,19 +24,40 @@ export function PhotoField({ eventId, initialUrl }: { eventId: string; initialUr
   const [url, setUrl] = useState(initialUrl ?? "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const input = inputRef.current;
+    input?.setCustomValidity(busy ? "Wait for the photo upload to finish" : "");
+    return () => input?.setCustomValidity("");
+  }, [busy]);
 
   async function onFile(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
+    const input = e.currentTarget;
+    // The validity flag also guards picks before React renders the busy state.
+    if (input.validity.customError) {
+      input.value = "";
+      return;
+    }
+    const file = input.files?.[0];
     if (!file) return;
+    input.setCustomValidity("Wait for the photo upload to finish");
     setBusy(true);
     setError("");
-    const ext = (file.name.split(".").pop() ?? "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
-    const path = `${eventId}/${crypto.randomUUID()}.${ext}`;
-    const supabase = createClient();
-    const { error: uploadError } = await supabase.storage.from("hints").upload(path, file, { contentType: file.type });
-    if (uploadError) setError(uploadError.message);
-    else setUrl(supabase.storage.from("hints").getPublicUrl(path).data.publicUrl);
-    setBusy(false);
+    try {
+      const ext = (file.name.split(".").pop() ?? "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
+      const path = `${eventId}/${crypto.randomUUID()}.${ext}`;
+      const supabase = createClient();
+      const { error: uploadError } = await supabase.storage.from("hints").upload(path, file, { contentType: file.type });
+      if (uploadError) setError(uploadError.message);
+      else setUrl(supabase.storage.from("hints").getPublicUrl(path).data.publicUrl);
+    } catch (error) {
+      setError(error instanceof Error ? error.message : "Photo upload failed");
+    } finally {
+      input.value = "";
+      // The effect clears validity after the updated hidden URL is committed.
+      setBusy(false);
+    }
   }
 
   return (
@@ -50,7 +71,7 @@ export function PhotoField({ eventId, initialUrl }: { eventId: string; initialUr
           <button type="button" onClick={() => setUrl("")} className="min-h-11 px-2 font-medium text-brand-red underline">Remove photo</button>
         </div>
       )}
-      <input type="file" aria-label="Hint photo (optional)" accept="image/*" onChange={onFile} disabled={busy} className="mt-2 block w-full text-base file:mr-3 file:min-h-11 file:cursor-pointer file:rounded-xl file:border-[3px] file:border-ink file:bg-brand-blue file:px-4 file:font-bold file:text-ink" />
+      <input ref={inputRef} type="file" aria-label="Hint photo (optional)" accept="image/*" onChange={onFile} className="mt-2 block w-full text-base file:mr-3 file:min-h-11 file:cursor-pointer file:rounded-xl file:border-[3px] file:border-ink file:bg-brand-blue file:px-4 file:font-bold file:text-ink" />
       {busy && <p className="mt-1 text-ink/80">Uploading...</p>}
       {error && <p className="mt-1 text-brand-red">{error}</p>}
     </div>
