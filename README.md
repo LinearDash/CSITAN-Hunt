@@ -2,12 +2,6 @@
 
 The web app for CSITAN’s QR treasure hunt, where teams follow clues on their phones and race to a final checkpoint.
 
-## Screenshots
-
-| Mobile login | Desktop login |
-| --- | --- |
-| ![Login screen on a phone](docs/screenshots/login-mobile.png) | ![Login screen on a desktop](docs/screenshots/login-desktop.png) |
-
 ## What it is
 
 Teams share a phone, follow hints to physical checkpoints, and scan printed QR codes in the order assigned to them. Organisers set up the hunt, monitor team progress, and show the results. Teams can add the app to their phone’s home screen. The hunt requires an internet connection.
@@ -22,6 +16,126 @@ Teams share a phone, follow hints to physical checkpoints, and scan printed QR c
 1. **Draft.** Add checkpoints with hints and optional photos, mark one checkpoint as final, build routes, and assign a route to each team. Print checkpoint QR codes and team credential slips before starting.
 2. **Live.** Starting the event reveals each team’s first hint. The checkpoint and route structure and team assignments lock, while hints and photos stay editable. Each accepted scan advances the team, and the final checkpoint records its finish.
 3. **Ended.** Ending the event closes scanning. The Results screen shows the podium, finish rankings, and unfinished teams.
+
+## Visual walkthrough
+
+Every screenshot below comes from a real run of a demo event: five checkpoints, two routes (A and B) and four teams. Admins work on a desktop. Teams use one shared phone.
+
+### Part 1: Admin
+
+#### 1. Sign in and create the event
+
+Admins sign in with an email and password. The events list shows every event with its state. Fill in the name and create.
+
+![Admin login](docs/screenshots/01-admin-login.png)
+
+![Events list](docs/screenshots/02-admin-events-list.png)
+
+![Create event form](docs/screenshots/03-create-event.png)
+
+#### 2. Add checkpoints
+
+A new event starts empty in **draft**. Each checkpoint has a name, a hint, and an optional hint photo. Mark exactly one checkpoint as **final**.
+
+![Empty draft event](docs/screenshots/04-event-draft-overview.png)
+
+![Add checkpoint with hint and photo](docs/screenshots/05-add-checkpoint.png)
+
+![All checkpoints, final one marked](docs/screenshots/06-checkpoints-list.png)
+
+#### 3. Build routes
+
+A route is an order of the checkpoints. The final checkpoint is always last. Different routes keep teams from crowding one place. Here Route A runs 1-2-3-4-5 and Route B runs 3-1-4-2-5.
+
+![Routes builder](docs/screenshots/07-routes-builder.png)
+
+#### 4. Create teams and assign routes
+
+Create teams in bulk, rename them, and give each a route (or use **Assign evenly**). Each team gets a username and a password.
+
+![Bulk create teams](docs/screenshots/08-teams-bulk-create.png)
+
+![Teams with route assignments](docs/screenshots/09-teams-assigned.png)
+
+#### 5. Print credential slips and QR codes
+
+Passwords are shown only once, on the slips. Print them and hand one to each team. Print the checkpoint QR codes and stick one at each place. If a password is lost, use **Reset** on the Teams page.
+
+![Credential slips](docs/screenshots/10-credential-slips.png)
+
+![Checkpoint QR codes](docs/screenshots/11-qr-codes.png)
+
+#### 6. Start the event
+
+The event page lists anything still missing under **Before you can start**. Once it is clear, press **Start event** and confirm. Teams now see their first hint. Checkpoints, routes and team assignments lock. Hints and photos stay editable.
+
+![Start checklist](docs/screenshots/12-start-checklist.png)
+
+![Start event confirmation](docs/screenshots/13-start-event-confirm.png)
+
+#### 7. Run it live
+
+The live dashboard shows one card per team with a progress bar, plus the latest 30 scans. It refreshes every five seconds. Scans that arrive suspiciously fast are marked **Too fast** and can be filtered. They are flagged, not rejected.
+
+![Live dashboard at the start](docs/screenshots/14-live-dashboard-start.png)
+
+![Live dashboard mid-hunt](docs/screenshots/15-live-dashboard-mid.png)
+
+![Show only flagged scans](docs/screenshots/17-live-fast-scan-flag.png)
+
+Click a team to open its detail. From there an admin can **Advance** the team one step (for example after a broken QR code) or **Reset** it.
+
+![Team detail with Advance and Reset](docs/screenshots/16-live-advance-reset.png)
+
+#### 8. End the event and show results
+
+Press **End event** and confirm. The scanner closes. **Results** shows the podium, the full ranking and the teams that did not finish.
+
+![End event confirmation](docs/screenshots/18-end-event-confirm.png)
+
+![Results](docs/screenshots/19-results-podium.png)
+
+### Part 2: Team (one shared phone)
+
+#### 1. Sign in and wait
+
+The team signs in with the username and password from its slip. Before the start it sees a waiting screen. The screen updates by itself when the admin starts the event.
+
+| Login | Waiting for start |
+| --- | --- |
+| <img src="docs/screenshots/20-team-login-phone.png" width="260"> | <img src="docs/screenshots/21-team-waiting-alpha.png" width="260"> |
+
+#### 2. Follow a route
+
+A team sees only its current hint, never the next ones. Routes differ: Team Alpha (Route A) starts at the Library Entrance, while Team Bravo (Route B) starts at the Computer Lab.
+
+| Alpha, Route A: first hint | Bravo, Route B: first hint | Bravo, Route B: mid-route |
+| --- | --- | --- |
+| <img src="docs/screenshots/22-team-first-hint-alpha.png" width="240"> | <img src="docs/screenshots/29-team-first-hint-bravo.png" width="240"> | <img src="docs/screenshots/30-team-hint-bravo-step3.png" width="240"> |
+
+#### 3. Scan a checkpoint
+
+At the place, the team opens the scanner and scans the QR code. If the camera is unavailable, **Take a photo instead** works as a fallback. An accepted scan unlocks the next hint.
+
+| Scanner | Checkpoint accepted | Next hint |
+| --- | --- | --- |
+| <img src="docs/screenshots/23-team-scanner-alpha.png" width="240"> | <img src="docs/screenshots/24-team-scan-success-alpha.png" width="240"> | <img src="docs/screenshots/25-team-next-hint-alpha.png" width="240"> |
+
+#### 4. When a scan does not count
+
+Scans must follow the route order. Scanning the wrong checkpoint is rejected. Scanning one that was already accepted changes nothing.
+
+| Wrong order | Already scanned |
+| --- | --- |
+| <img src="docs/screenshots/26-team-wrong-order-alpha.png" width="260"> | <img src="docs/screenshots/27-team-already-scanned-alpha.png" width="260"> |
+
+#### 5. Finish
+
+Scanning the final checkpoint finishes the team. The team never sees its rank. If the admin ends the event first, an unfinished team sees the event-ended message.
+
+| Finished | Event ended before finishing |
+| --- | --- |
+| <img src="docs/screenshots/28-team-finish-alpha.png" width="260"> | <img src="docs/screenshots/31-team-event-ended.png" width="260"> |
 
 ## How a scan works
 

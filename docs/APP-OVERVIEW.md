@@ -10,6 +10,8 @@ Stack: Next.js (App Router), TypeScript, Tailwind, Supabase (Postgres, Auth, Sto
 | --- | --- |
 | ![Login on a phone](screenshots/login-mobile.png) | ![Login on desktop](screenshots/login-desktop.png) |
 
+For the full step-by-step screenshot tour of the admin and team flows, see the [Visual walkthrough](../README.md#visual-walkthrough) in the README.
+
 Admins log in with an email. Teams log in with the username and password printed on their credential slip.
 
 ## Two roles
