@@ -92,6 +92,13 @@ insert into public.route_steps (route_id, checkpoint_id, step_order)
   select r.id, c.id, strpos(r.name || 'F', c.name) - 1
     from public.routes r join public.checkpoints c on r.event_id = c.event_id
     where r.event_id = :'event';
+select public.assign_routes_evenly(:'event');
+do $$
+begin
+  assert public.event_problems(current_setting('test.event')::uuid) = array[]::text[];
+end $$;
+
+-- Give each team a fixed route for the scan expectations below.
 update public.teams t set route_id = r.id
   from public.routes r
   where r.event_id = t.event_id and

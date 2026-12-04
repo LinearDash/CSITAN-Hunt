@@ -25,7 +25,25 @@ begin
   perform pg_temp.expect_error(format('select public.reset_event_progress(%L)', event_id), 'A draft event has no progress to reset');
 end $$;
 
-select public.start_event(:'event');
+\echo Checking route assignments when starting an event
+do $$
+declare
+  target_team uuid := current_setting('test.team')::uuid;
+  target_event uuid := current_setting('test.event')::uuid;
+  saved_route uuid;
+begin
+  select route_id into saved_route from public.teams where id = target_team;
+  update public.teams set route_id = null where id = target_team;
+  perform pg_temp.expect_error(format('select public.start_event(%L)', target_event), '1 team has no route');
+  assert (select status = 'draft' and started_at is null from public.events where id = target_event);
+  update public.teams set route_id = saved_route where id = target_team;
+
+  perform public.start_event(target_event);
+  perform pg_temp.expect_error(
+    format('update public.teams set route_id = null where id = %L', target_team),
+    'Team route assignments are locked once the event has started');
+  assert not exists (select from public.teams where event_id = target_event and route_id is null);
+end $$;
 
 \echo Checking manual advance, finish, and team reset
 do $$
