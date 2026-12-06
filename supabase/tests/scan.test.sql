@@ -136,6 +136,21 @@ begin
   assert not exists (select from public.scans);
   assert public.event_problems(current_setting('test.event')::uuid) = array[]::text[];
 end $$;
+-- Colliding full sequences block start and name both routes.
+update public.route_steps rs set step_order = case rs.step_order when 0 then 1 when 1 then 0 else rs.step_order end
+  from public.routes r where r.id = rs.route_id and r.name = 'BAC';
+do $$
+declare
+  event_id uuid := current_setting('test.event')::uuid;
+  problem text := 'Routes ABC, BAC have identical checkpoint order';
+begin
+  assert public.event_problems(event_id) = array[problem];
+  perform pg_temp.expect_error(format('select public.start_event(%L)', event_id), problem);
+  assert (select status = 'draft' from public.events where id = event_id);
+end $$;
+update public.route_steps rs set step_order = case rs.step_order when 0 then 1 when 1 then 0 else rs.step_order end
+  from public.routes r where r.id = rs.route_id and r.name = 'BAC';
+
 select public.start_event(:'event');
 do $$
 begin
