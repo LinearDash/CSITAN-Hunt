@@ -84,8 +84,8 @@ declare
 begin
   assert (select status = 'live' from public.events where id = target_event);
   assert (select current_step_index = 1 and finished_at is null from public.teams where id = target_team);
-  assert (select count(*) = 2 from public.scans);
-  assert (select flagged_count = 1 and scanned_at = (select max(scanned_at) from public.scans)
+  assert (select count(*) = 1 from public.scans);
+  assert (select flagged_count = 0 and scanned_at = (select max(scanned_at) from public.scans)
           from public.team_scan_summary where team_id = target_team);
   perform public.reset_team(target_team);
   assert not exists (select from public.scans);

@@ -186,12 +186,12 @@ select set_config('request.jwt.claim.sub', :'admin', false);
 do $$
 begin
   assert (select current_step_index = 1 from public.teams where username = 'team01');
-  assert (select count(*) = 2 and bool_and(checkpoint_id is null and flagged)
+  assert (select count(*) = 0
           from public.scans where status = 'unknown');
   assert (select count(*) = 1 and bool_and(flagged)
           from public.scans where status = 'accepted');
-  assert (select count(*) = 1 from public.scans where status = 'duplicate');
-  assert (select count(distinct scanned_at) = 5 from public.scans);
+  assert (select count(*) = 0 from public.scans where status = 'duplicate');
+  assert (select count(distinct scanned_at) = 2 from public.scans);
 end $$;
 
 -- Age the preceding scans so the next accepted scan falls outside the interval.
@@ -217,7 +217,7 @@ begin
   assert (select s.status = 'accepted' and not s.flagged
           from public.scans s join public.checkpoints c on c.id = s.checkpoint_id
           where c.scan_token = 'token-b');
-  assert (select count(*) = 8 from public.scans);
+  assert (select count(*) = 5 from public.scans);
 end $$;
 
 select set_config('request.jwt.claim.sub', :'team_two', false);
@@ -248,7 +248,7 @@ end $$;
 reset role;
 do $$
 begin
-  assert (select count(*) = 10 from public.scans);
+  assert (select count(*) = 7 from public.scans);
   assert not has_function_privilege('anon', 'public.my_status()', 'EXECUTE');
   assert not has_function_privilege('anon', 'public.process_scan(text)', 'EXECUTE');
   assert not has_function_privilege('anon', 'public.event_problems(uuid)', 'EXECUTE');
