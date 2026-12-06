@@ -20,7 +20,7 @@ export async function signIn(_prev: string | null, form: FormData) {
 
   // Only allow same-site paths as the post-login destination.
   const next = String(form.get("next") ?? "");
-  const destination = next.startsWith("/") && !next.startsWith("//") ? next : "/";
+  const destination = next.startsWith("/") && !next.startsWith("//") && !/[\\\x00-\x1f\x7f-\x9f]/.test(next) ? next : "/";
 
   if (data.user) {
     const { data: profile, error: profileError } = await supabase

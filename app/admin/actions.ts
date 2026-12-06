@@ -36,11 +36,17 @@ export async function updateEvent(eventId: string, form: FormData) {
 
 export async function deleteEvent(eventId: string) {
   const db = await requireAdmin();
-  const { data: teams } = await db.from("teams").select("user_id").eq("event_id", eventId);
+  const { data: teams, error } = await db.from("teams").select("user_id").eq("event_id", eventId);
+  check(error);
   check((await db.from("events").delete().eq("id", eventId)).error); // database blocks live events
   // Team logins belong to the event. Remove them too so usernames are not left reserved.
   const auth = createAdminClient().auth.admin;
-  await Promise.all((teams ?? []).map((t) => auth.deleteUser(t.user_id)));
+  const results = await Promise.all((teams ?? []).map(async (t) => {
+    const { error } = await auth.deleteUser(t.user_id);
+    return error ? `${t.user_id}: ${error.message}` : null;
+  }));
+  const failures = results.filter(Boolean);
+  check(failures.length ? { message: `Event deleted, but these team logins could not be removed: ${failures.join("; ")}` } : null);
   redirect("/admin");
 }
 
