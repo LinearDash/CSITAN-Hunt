@@ -11,7 +11,8 @@ export default async function QrPage({ params }: PageProps<"/admin/events/[id]/q
   const db = await createClient();
   const { data: event } = await db.from("events").select("name").eq("id", id).maybeSingle();
   if (!event) notFound();
-  const { data: checkpoints } = await db.from("checkpoints").select("id, name, scan_token").eq("event_id", id).order("created_at");
+  const { data: checkpoints, error } = await db.from("checkpoints").select("id, name, scan_token").eq("event_id", id).order("created_at");
+  if (error) throw new Error(error.message);
 
   const base = process.env.NEXT_PUBLIC_APP_URL;
   if (!base) throw new Error("NEXT_PUBLIC_APP_URL is not set. QR codes need it.");
