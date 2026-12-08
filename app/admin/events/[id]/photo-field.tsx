@@ -23,6 +23,7 @@ export function CheckpointAddForm({ action, className, children }: {
 export function PhotoField({ eventId, initialUrl }: { eventId: string; initialUrl: string | null }) {
   const [url, setUrl] = useState(initialUrl ?? "");
   const [busy, setBusy] = useState(false);
+  const [dragging, setDragging] = useState(false);
   const [error, setError] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -32,15 +33,19 @@ export function PhotoField({ eventId, initialUrl }: { eventId: string; initialUr
     return () => input?.setCustomValidity("");
   }, [busy]);
 
-  async function onFile(e: React.ChangeEvent<HTMLInputElement>) {
-    const input = e.currentTarget;
+  async function uploadFile(file: File) {
+    const input = inputRef.current;
+    if (!input) return;
     // The validity flag also guards picks before React renders the busy state.
-    if (input.validity.customError) {
+    if (busy || input.validity.customError) {
       input.value = "";
       return;
     }
-    const file = input.files?.[0];
-    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      setError("Please choose an image file.");
+      input.value = "";
+      return;
+    }
     input.setCustomValidity("Wait for the photo upload to finish");
     setBusy(true);
     setError("");
@@ -71,9 +76,30 @@ export function PhotoField({ eventId, initialUrl }: { eventId: string; initialUr
           <button type="button" onClick={() => setUrl("")} className="min-h-11 px-2 font-medium text-brand-red underline">Remove photo</button>
         </div>
       )}
-      <input ref={inputRef} type="file" aria-label="Hint photo (optional)" accept="image/*" onChange={onFile} className="mt-2 block w-full text-base file:mr-3 file:min-h-11 file:cursor-pointer file:rounded-xl file:border-[3px] file:border-ink file:bg-brand-blue file:px-4 file:font-bold file:text-ink" />
+      <div
+        onDragOver={(event) => {
+          event.preventDefault();
+          if (!busy) setDragging(true);
+        }}
+        onDragLeave={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragging(false);
+        }}
+        onDrop={(event) => {
+          event.preventDefault();
+          setDragging(false);
+          const file = event.dataTransfer.files[0];
+          if (file) void uploadFile(file);
+        }}
+        className={`mt-2 rounded-xl border-[3px] border-dashed border-ink p-4 transition-colors ${dragging ? "bg-brand-blue" : "bg-white/60"}`}
+      >
+        <p className="font-bold">Drag an image here or choose a file</p>
+        <input ref={inputRef} type="file" aria-label="Hint photo (optional)" accept="image/*" onChange={(event) => {
+          const file = event.currentTarget.files?.[0];
+          if (file) void uploadFile(file);
+        }} className="mt-2 block w-full text-base file:mr-3 file:min-h-11 file:cursor-pointer file:rounded-xl file:border-[3px] file:border-ink file:bg-brand-blue file:px-4 file:font-bold file:text-ink" />
+      </div>
       {busy && <p className="mt-1 text-ink/80">Uploading...</p>}
-      {error && <p className="mt-1 text-brand-red">{error}</p>}
+      {error && <p role="alert" className="mt-1 text-brand-red">{error}</p>}
     </div>
   );
 }
